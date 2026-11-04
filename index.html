@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F5F0">
+<title>Next Step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sage:#3F7A68; --sage-dark:#336555; --sage-soft:#E4EDE8;
+  --paper:#F7F5F0; --card:#FFFFFF; --line:#E5E0D6;
+  --ink:#2E3A45; --muted:#66707A; --amber:#F6E9CC; --amber-ink:#7A5A12;
+  --r:22px; --pill:999px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#ECE8E0;color:var(--ink);font:400 16px/1.45 "Public Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+
+/* phone-sized frame on a laptop, full screen on a phone */
+.device{position:relative;width:100%;max-width:400px;height:100dvh;margin:0 auto;background:var(--paper);display:flex;flex-direction:column;overflow:hidden}
+@media (min-width:520px) and (min-height:700px){
+  body{display:grid;place-items:center;padding:24px}
+  .device{height:min(860px,calc(100dvh - 48px));border-radius:40px;border:1px solid #DCD6CA;box-shadow:0 30px 60px -30px rgba(46,58,69,.35)}
+}
+.screen{flex:1;overflow-y:auto;padding:28px 24px 24px;display:flex;flex-direction:column;animation:in .22s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+h1{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.01em;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 20px}
+.label{font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;min-height:24px}
+.goalname{display:flex;align-items:center;gap:8px;font-weight:600}
+.goalname::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--sage)}
+.date{color:var(--muted);font-size:15px}
+.back{background:none;border:0;padding:0;color:var(--muted);font-size:16px}
+.progress{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:15px}
+.progress i{width:40px;height:4px;border-radius:2px;background:var(--line)}
+.progress i.on{background:var(--sage)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:var(--pill);padding:9px 18px;font-size:16px;transition:background .15s,border-color .15s}
+.chip[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
+
+.field{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:14px 16px;resize:none;outline:none}
+.field:focus{border-color:var(--sage)}
+textarea.field{min-height:84px}
+
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.card.focus{border:2px solid var(--sage)}
+.card.soft{background:var(--sage-soft);border-color:transparent}
+.step-title{font-size:21px;line-height:1.3;font-weight:600;margin:10px 0 6px}
+.step-detail{color:var(--muted);margin:0}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--amber);color:var(--amber-ink);border-radius:var(--pill);padding:4px 12px;font:500 14px/1.4 "Public Sans",sans-serif;letter-spacing:0;text-transform:none}
+.tag::before{content:"\2726"}
+.tag.plain{background:var(--sage-soft);color:var(--sage-dark)}
+.tag.plain::before{content:none}
+
+.link{background:none;border:0;padding:0;color:var(--sage);font-weight:500;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.link.small{font-size:15px}
+.spacer{flex:1;min-height:20px}
+.actions{display:grid;gap:10px;margin-top:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:20px;padding:16px;font-size:17px;font-weight:600;background:var(--sage);color:#fff;transition:background .15s,opacity .15s}
+.btn:hover{background:var(--sage-dark)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-weight:500}
+.btn.soft{background:var(--sage-soft);color:var(--sage-dark);font-weight:500}
+.btn.text{background:none;color:var(--muted);font-weight:500;padding:8px}
+.btn.loading{pointer-events:none;opacity:.8}
+.btn.loading::after{content:"";display:inline-block;width:14px;height:14px;margin-left:10px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.list{display:grid;gap:12px}
+.seg{display:flex;gap:8px;margin-top:12px}
+.seg .chip{padding:7px 16px}
+.skipped .s-text{color:var(--muted);text-decoration:line-through}
+.note{font-size:14px;color:var(--muted);margin-top:8px}
+.err{background:#FBF3E4;border-radius:16px;padding:12px 14px;color:var(--amber-ink);font-size:15px;margin-top:14px}
+.skel{height:14px;border-radius:7px;background:linear-gradient(90deg,#EEEAE2 25%,#F6F3EE 50%,#EEEAE2 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* plan list */
+.plan{padding:4px 18px}
+.prow{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid #F0ECE4}
+.prow:last-child{border-bottom:0}
+.check{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;padding:0;margin-top:1px}
+.check.next{border-color:var(--sage)}
+.check.on{background:var(--sage);border-color:var(--sage)}
+.ptext{flex:1;background:none;border:0;padding:0;text-align:left;font-size:17px;line-height:1.35}
+.prow.done .ptext{color:var(--muted);text-decoration:line-through}
+.pwhen{flex:none;font-size:15px;color:var(--muted);padding-top:2px}
+.pwhen.next{color:var(--sage);font-weight:500}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar b{display:block;height:100%;background:var(--sage);border-radius:4px;transition:width .3s}
+.edit-row{display:grid;gap:8px;width:100%}
+.edit-row .mini{display:flex;gap:14px}
+
+/* option rows (Not today) */
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.opt[aria-pressed="true"]{background:var(--sage-soft);border:2px solid var(--sage)}
+.radio{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);margin-top:2px;background:#fff}
+.opt[aria-pressed="true"] .radio{border:7px solid var(--sage)}
+.opt strong{display:block;font-weight:600;font-size:17px}
+.opt span{color:var(--muted);font-size:15px}
+
+/* settings */
+.set{display:grid;gap:6px}
+.set p{margin:0;color:var(--muted);font-size:15px}
+.why{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.why li{display:grid;gap:2px}
+.why b{font-weight:600}
+.why span{color:var(--muted);font-size:15px}
+.testbox{border:1.5px dashed var(--line);border-radius:var(--r);padding:16px;display:grid;gap:10px;margin-top:8px}
+
+/* tabs */
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--paper);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+.tab{flex:1;background:none;border:0;display:grid;justify-items:center;gap:3px;color:var(--muted);font-size:13px;padding:4px}
+.tab svg{width:24px;height:24px}
+.tab[aria-current="page"]{color:var(--sage);font-weight:600}
+
+/* toast + notification */
+.toast{position:absolute;left:16px;right:16px;bottom:92px;background:var(--ink);color:#fff;border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;animation:in .2s ease-out;z-index:5}
+.toast button{background:none;border:0;color:#BFE0D3;font-weight:600;padding:0}
+.notif{position:absolute;left:10px;right:10px;top:10px;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:22px;padding:12px 14px;display:flex;gap:12px;text-align:left;box-shadow:0 12px 30px -12px rgba(46,58,69,.4);animation:drop .3s ease-out;z-index:6;width:calc(100% - 20px)}
+@keyframes drop{from{transform:translateY(-120%)}to{transform:none}}
+.notif .ico{flex:none;width:38px;height:38px;border-radius:10px;background:var(--sage);display:grid;place-items:center}
+.notif small{color:var(--muted)}
+.rest{text-align:left}
+.rest h2{font-size:22px;margin:0 0 6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="device" id="device">
+  <main id="app" class="screen"></main>
+  <nav id="tabs" class="tabs" aria-label="Main"></nav>
+  <div id="toast" aria-live="polite"></div>
+</div>
+
+<script>
+/* ---------- tiny helpers ---------- */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const uid = () => Math.random().toString(36).slice(2, 9);
+const key = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const parse = (k) => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return key(d); };
+const between = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+const TODAY = () => key();
+const weekday = (k) => parse(k).toLocaleDateString("en-US", { weekday: "short" });
+const short = (k) => (between(TODAY(), k) < 7 ? weekday(k) : parse(k).toLocaleDateString("en-US", { month: "short", day: "numeric" }));
+const nice = (k) => parse(k).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+const lastNote = () => todo().find((s) => s.note)?.note || "";
+const RANK = { low: 0, okay: 1, good: 2 };
+const timeLabel = (m) => (m >= 60 ? "1 hr" : `${m} min`);
+
+/* ---------- saved data (stays in this browser) ---------- */
+const STORE = "next-step-v1";
+const fresh = () => ({ goals: [], focus: null, checkin: { mode: "daily", time: "16:00" }, lastActive: TODAY(), stoppedOn: null });
+let S;
+try { S = JSON.parse(localStorage.getItem(STORE)) || fresh(); } catch { S = fresh(); }
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch {} };
+const goal = () => S.goals.find((g) => g.id === S.focus);
+const todo = (g = goal()) => (g ? g.steps.filter((s) => s.status === "todo") : []);
+
+/* Nothing is ever late: if steps sit in the past, the whole plan slides up to today. */
+function rollForward() {
+  const t = TODAY();
+  for (const g of S.goals) {
+    const open = g.steps.filter((s) => s.status === "todo");
+    const first = open.reduce((m, s) => (s.day < m ? s.day : m), t);
+    const gap = between(first, t);
+    if (gap > 0) open.forEach((s) => (s.day = addDays(s.day, gap)));
+  }
+}
+
+/* ---------- screen state (not saved) ---------- */
+const ui = { screen: "today", time: 15, energy: "low", draft: null, pin: null, stuck: null, move: null, back: null, busy: false, err: "" };
+
+/* first open of the day after 2+ days away shows Welcome back instead of Today */
+const away = between(S.lastActive, TODAY());
+if (!S.goals.length) ui.screen = "setup1";
+else if (away >= 2 && todo().length) ui.back = { days: away, since: S.lastActive, step: null }, (ui.screen = "welcome");
+rollForward();
+S.lastActive = TODAY();
+save();
+
+/* ---------- the AI (through the small server) ---------- */
+async function ai(kind, data) {
+  const res = await fetch("/api/ai", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ kind, ...data }),
+    signal: AbortSignal.timeout(45000),
+  });
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}
+const AI_FAIL = "The AI didn't answer this time. Try again, or write the step yourself.";
+const cleanStep = (s, by = "ai") => ({
+  id: uid(), text: String(s.text || "").trim(), detail: String(s.detail || "").trim(),
+  minutes: Math.max(5, Math.min(60, Math.round(s.minutes) || 15)), energy: RANK[s.energy] != null ? s.energy : "okay",
+  by, status: "todo", day: TODAY(), note: "",
+});
+
+/* ---------- picking today's one step ---------- */
+function available() {
+  const t = TODAY();
+  return todo().filter((s) => s.day <= t);
+}
+function pick() {
+  const list = available();
+  if (ui.pin) { const p = list.find((s) => s.id === ui.pin); if (p) return { step: p, fits: true }; }
+  const fit = list.find((s) => s.minutes <= ui.time && RANK[s.energy] <= RANK[ui.energy]);
+  return fit ? { step: fit, fits: true } : list[0] ? { step: list[0], fits: false } : null;
+}
+function calendarLink(step) {
+  const [h, m] = (S.checkin.time || "16:00").split(":").map(Number);
+  const start = parse(step.day > TODAY() ? step.day : TODAY()); start.setHours(h, m, 0, 0);
+  const end = new Date(start.getTime() + step.minutes * 60000);
+  const f = (d) => `${key(d).replace(/-/g, "")}T${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}00`;
+  const p = new URLSearchParams({
+    action: "TEMPLATE", text: step.text, dates: `${f(start)}/${f(end)}`,
+    details: `${step.detail}\n\nYour next step for "${goal().title}". When it's done, open the app and tap Done:\n${location.origin}${location.pathname}`,
+  });
+  return `https://calendar.google.com/calendar/render?${p}`;
+}
+
+/* ---------- undo + toast ---------- */
+let undoSnap = null, toastTimer;
+function toast(msg, canUndo) {
+  clearTimeout(toastTimer);
+  $("#toast").innerHTML = `<div class="toast" role="status"><span>${esc(msg)}</span>${canUndo ? `<button data-a="undo">Undo</button>` : ""}</div>`;
+  toastTimer = setTimeout(() => ($("#toast").innerHTML = ""), 5000);
+}
+const snap = () => (undoSnap = JSON.stringify(S));
+
+/* ---------- icons ---------- */
+const I = {
+  today: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>`,
+  plan: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6" fill="currentColor"/><circle cx="4.5" cy="12" r=".6" fill="currentColor"/><circle cx="4.5" cy="18" r=".6" fill="currentColor"/></svg>`,
+  settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h16M4 16h16"/><circle cx="15" cy="8" r="2.2" fill="var(--paper)"/><circle cx="9" cy="16" r="2.2" fill="var(--paper)"/></svg>`,
+  cal: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`,
+  tick: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+};
+
+/* ---------- screens ---------- */
+const chip = (on, a, v, label) => `<button class="chip" aria-pressed="${on}" data-a="${a}" data-v="${v}">${label}</button>`;
+const progress = (n) => `<div class="progress" aria-label="Step ${n} of 3">${[1, 2, 3].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}<span>Step ${n} of 3</span></div>`;
+const errBox = () => (ui.err ? `<div class="err" role="alert">${esc(ui.err)}</div>` : "");
+
+const screens = {
+  /* 1 · Add a goal */
+  setup1() {
+    const d = (ui.draft ||= { title: "", where: "", daily: 30, steps: [], extra: S.goals.length > 0 });
+    return `
+      <div class="top">${d.extra ? `<button class="back" data-a="go" data-v="plan">&larr; Back</button>` : progress(1)}</div>
+      <h1>What are you working toward?</h1>
+      <p class="sub">${d.extra ? "Your current goal gets paused, not deleted. One at a time keeps Today simple." : "One goal is enough to start. You can add more later."}</p>
+      <label class="label" for="g-title">Goal</label>
+      <input class="field" id="g-title" data-f="title" value="${esc(d.title)}" placeholder="e.g. Finish my portfolio website" autocomplete="off">
+      <label class="label" for="g-where">Where are you with it?</label>
+      <textarea class="field" id="g-where" data-f="where" rows="3" placeholder="e.g. Saved a lot of tutorials, but haven't started the actual site.">${esc(d.where)}</textarea>
+      <div class="label" id="daily-l">On a normal day I have about</div>
+      <div class="chips" role="group" aria-labelledby="daily-l">
+        ${[[15, "15 min"], [30, "30 min"], [60, "1 hr"], ["varies", "It changes"]].map(([v, l]) => chip(d.daily === v, "daily", v, l)).join("")}
+      </div>
+      ${!d.extra && !d.title ? `<p class="note"><button class="link small" data-a="example">Fill in an example goal</button></p>` : ""}
+      ${errBox()}
+      <div class="spacer"></div>
+      <div class="actions">
+        <button class="btn ${ui.busy ? "loading" : ""}" data-a="suggest" ${d.title.trim() ? "" : "disabled"}>${ui.busy ? "Thinking of first steps" : "Suggest first steps"}</button>
+        ${ui.err ? `<button class="btn text" data-a="ownsteps">Write my own steps</button>` : ""}
+      </div>`;
+  },
+
+  /* 2 · Review suggested steps */
+  setup2() {
+    const d = ui.draft;
+    const kept = d.steps.filter((s) => s.pick !== "skip" && s.text.trim()).length;
+    return `
+      <div class="top">${d.more ? `<button class="back" data-a="go" data-v="plan">&larr; Back</button>` : progress(2)}</div>
+      <h1>${d.more ? "A few more. You decide." : "Here's a start. You decide."}</h1>
+      <div><span class="tag">Suggested by AI</span></div>
+      <p class="sub" style="margin-top:10px">Keep, change, or skip each step. Nothing is final.</p>
+      <div class="list">
+        ${d.steps.map((s, i) => `
+          <div class="card ${s.pick === "skip" ? "skipped" : ""}">
+            ${s.pick === "edit"
+              ? `<textarea class="field" data-step="${i}" rows="2" aria-label="Edit step">${esc(s.text)}</textarea>`
+              : `<div class="s-text" style="font-size:17px;font-weight:500">${esc(s.text) || "<span style='color:var(--muted)'>Your step</span>"}</div>
+                 ${s.by === "ai" ? `<div class="note">About ${s.minutes} min</div>` : ""}`}
+            <div class="seg" role="group" aria-label="Keep, edit, or skip">
+              ${["keep", "edit", "skip"].map((p) => `<button class="chip" aria-pressed="${s.pick === p}" data-a="pick" data-i="${i}" data-v="${p}">${p[0].toUpperCase() + p.slice(1)}</button>`).join("")}
+            </div>
+          </div>`).join("")}
+        <button class="btn soft" data-a="addown">+ Add my own step</button>
+      </div>
+      <div class="spacer"></div>
+      <div class="actions">
+        <button class="btn" data-a="usesteps" ${kept ? "" : "disabled"}>Use ${kept === 1 ? "this step" : "these steps"}</button>
+      </div>`;
+  },
+
+  /* 3 · Check-in */
+  setup3() {
+    const c = S.checkin;
+    return `
+      <div class="top">${progress(3)}</div>
+      <h1>How should it check in?</h1>
+      <p class="sub">At most once a day, at a time you pick. You can change this anytime in Settings.</p>
+      <div class="label" id="ci-l">Check-in</div>
+      <div class="chips" role="group" aria-labelledby="ci-l">${chip(c.mode === "daily", "mode", "daily", "Once a day")}${chip(c.mode === "open", "mode", "open", "Only when I open it")}</div>
+      ${c.mode === "daily" ? `
+        <label class="label" for="ci-time">Time</label>
+        <input class="field" type="time" id="ci-time" data-f="checkin" value="${c.time}">
+        <p class="note">The check-in is the reminder on the calendar event you add from Today. No extra notifications.</p>` : ""}
+      <div class="spacer"></div>
+      <div class="actions">
+        <button class="btn" data-a="finish">Done</button>
+        <button class="btn text" data-a="finish" data-v="skip">Skip for now</button>
+      </div>`;
+  },
+
+  /* 4 · Today */
+  today() {
+    const g = goal(), t = TODAY();
+    const head = `<div class="top"><span class="goalname">${esc(g.title)}</span><span class="date">${nice(t)}</span></div>`;
+
+    if (S.stoppedOn === t) {
+      const n = g.steps.find((s) => s.note && s.status === "todo");
+      return `${head}
+        <div class="rest">
+          <h1>That's it for today.</h1>
+          <p class="sub">Your note is saved. Next time, you'll start from it, not from zero.</p>
+          ${n ? `<div class="card soft"><div class="label" style="margin-top:0">Your note</div>"${esc(n.note)}"</div>` : ""}
+        </div>
+        <div class="spacer"></div>
+        <div class="actions"><button class="btn ghost" data-a="unstop">Actually, show me a step</button></div>`;
+    }
+
+    const p = pick();
+    const later = todo().filter((s) => s.day > t).sort((a, b) => (a.day < b.day ? -1 : 1))[0];
+    const doneToday = g.steps.filter((s) => s.doneOn === t).length;
+    const pickers = `
+      <h1>How much time do you have right now?</h1>
+      <div class="chips" role="group" aria-label="Time">${[15, 30, 60].map((v) => chip(ui.time === v, "time", v, timeLabel(v))).join("")}</div>
+      <div class="label" id="en-l">Energy</div>
+      <div class="chips" role="group" aria-labelledby="en-l">${["low", "okay", "good"].map((v) => chip(ui.energy === v, "energy", v, v[0].toUpperCase() + v.slice(1))).join("")}</div>`;
+
+    if (!p) {
+      return `${head}${pickers}
+        <div class="label">Your next step</div>
+        <div class="card soft">
+          ${later
+            ? `<div style="font-weight:600;font-size:18px">${doneToday ? "Nice. Nothing else for today." : "Nothing planned for today."}</div><p class="step-detail" style="margin-top:6px">Next up on ${nice(later.day)}: ${esc(later.text)}</p>`
+            : `<div style="font-weight:600;font-size:18px">Every step in this plan is done.</div><p class="step-detail" style="margin-top:6px">Want a few more? The AI can suggest what comes next, and you pick.</p>`}
+        </div>
+        ${errBox()}
+        <div class="spacer"></div>
+        <div class="actions">
+          ${later ? `<button class="btn ghost" data-a="pullnext" data-v="${later.id}">Do it now anyway</button>`
+                  : `<button class="btn ${ui.busy ? "loading" : ""}" data-a="more">Suggest next steps</button>`}
+        </div>`;
+    }
+
+    const s = p.step;
+    const tag = p.fits
+      ? `<span class="tag">Fits ${timeLabel(ui.time)} &middot; ${ui.energy} energy</span>`
+      : `<span class="tag plain">About ${s.minutes} min &middot; more than you picked</span>`;
+    return `${head}${pickers}
+      <div class="label">Your next step</div>
+      <div class="card focus">
+        ${tag}
+        <div class="step-title">${esc(s.text)}</div>
+        ${s.detail ? `<p class="step-detail">${esc(s.detail)}</p>` : ""}
+        ${!p.fits ? `<p class="note"><button class="link small ${ui.busy ? "loading" : ""}" data-a="fit" data-v="${s.id}">${ui.busy ? "Making it smaller..." : `Make a version that fits ${timeLabel(ui.time)}`}</button></p>` : ""}
+      </div>
+      ${errBox()}
+      <p style="margin:14px 0 0"><a class="link" href="${esc(calendarLink(s))}" target="_blank" rel="noopener">${I.cal} Add to Google Calendar</a></p>
+      ${S.checkin.mode === "daily" ? `<p class="note" style="margin-top:4px">Goes on your calendar at ${fmtTime(S.checkin.time)}. That reminder is your check-in.</p>` : ""}
+      <div class="spacer"></div>
+      <div class="actions">
+        <button class="btn" data-a="done" data-v="${s.id}">Done</button>
+        <div class="row2">
+          <button class="btn ghost" data-a="stuck" data-v="${s.id}">I'm stuck</button>
+          <button class="btn ghost" data-a="nottoday" data-v="${s.id}">Not today</button>
+        </div>
+      </div>`;
+  },
+
+  /* 5 · I'm stuck */
+  stuck() {
+    const st = ui.stuck, s = goal().steps.find((x) => x.id === st.id);
+    return `
+      <div class="top"><button class="back" data-a="go" data-v="today">&larr; Back</button></div>
+      <h1>Where did you get stuck?</h1>
+      <p class="sub">A few words is fine. It gets saved for next time.</p>
+      <p class="note" style="margin:-8px 0 10px">On: ${esc(s.text)}</p>
+      <textarea class="field" data-f="stucknote" rows="3" placeholder="e.g. I don't know what to say about myself that isn't boring" aria-label="Where you got stuck">${esc(st.note)}</textarea>
+      ${st.suggestion ? `
+        <div class="label">Smaller version <span class="tag">Suggestion</span></div>
+        <div class="card">
+          <div class="step-title" style="margin-top:0">${esc(st.suggestion.text)}</div>
+          <p class="step-detail">About ${st.suggestion.minutes} min${st.suggestion.detail ? ` &middot; ${esc(st.suggestion.detail)}` : ""}</p>
+        </div>` : ""}
+      ${errBox()}
+      <div class="spacer"></div>
+      <div class="actions">
+        ${st.suggestion
+          ? `<button class="btn" data-a="trysmaller">Try this instead</button>
+             <button class="btn ghost ${ui.busy ? "loading" : ""}" data-a="smaller" data-v="again">Ask a different way</button>`
+          : `<button class="btn ${ui.busy ? "loading" : ""}" data-a="smaller">${ui.busy ? "Finding a smaller step" : "Show me a smaller step"}</button>`}
+        <button class="btn soft" data-a="stopday">Save my note and stop for today</button>
+      </div>`;
+  },
+
+  /* 6 · Not today */
+  nottoday() {
+    const m = ui.move, tmr = addDays(TODAY(), 1);
+    return `
+      <div class="top"><button class="back" data-a="go" data-v="today">&larr; Back</button></div>
+      <h1>Okay. When should it move to?</h1>
+      <p class="sub">The rest of your plan moves with it. Nothing gets marked late.</p>
+      <div class="list">
+        <button class="opt" aria-pressed="${m.when === "tomorrow"}" data-a="when" data-v="tomorrow"><i class="radio"></i><div><strong>Tomorrow</strong><span>${weekday(tmr)} &middot; same check-in time</span></div></button>
+        <button class="opt" aria-pressed="${m.when === "pick"}" data-a="when" data-v="pick"><i class="radio"></i><div><strong>I'll pick a day</strong><span>${m.when === "pick" && m.day ? nice(m.day) : "Choose on a calendar"}</span></div></button>
+        ${m.when === "pick" ? `<input class="field" type="date" data-f="moveday" min="${tmr}" value="${m.day || ""}" aria-label="Pick a day">` : ""}
+      </div>
+      <div class="label">Want to say why? (optional)</div>
+      <div class="chips">${["No time", "No energy", "Other work came up"].map((r) => chip(m.reason === r, "reason", r, r)).join("")}</div>
+      <div class="spacer"></div>
+      <div class="actions"><button class="btn" data-a="moveit" ${m.when === "pick" && !m.day ? "disabled" : ""}>Move it</button></div>`;
+  },
+
+  /* 7 · Welcome back */
+  welcome() {
+    const g = goal(), b = ui.back, cur = todo()[0], note = lastNote();
+    if (!cur) return (ui.screen = "today"), screens.today();
+    if (!b.step && !b.loading && !b.failed) loadComeback();
+    return `
+      <div class="top"><span class="goalname">${esc(g.title)}</span></div>
+      <h1>Welcome back</h1>
+      <p class="sub">Here's where you left off on ${parse(b.since).toLocaleDateString("en-US", { weekday: "long" })}. No catching up needed.</p>
+      <div class="card soft">
+        <div class="label" style="margin-top:0">You were on</div>
+        <div style="font-weight:600;font-size:17px">${esc(cur.text)}</div>
+        ${note ? `<div class="label">Your note</div><div>"${esc(note)}"</div>` : ""}
+      </div>
+      <div class="label">Easy way back in <span class="tag">Suggestion</span></div>
+      <div class="card focus">
+        ${b.step ? `<div class="step-title" style="margin-top:0">${esc(b.step.text)}</div><p class="step-detail">About ${b.step.minutes} min</p>`
+          : b.failed ? `<div class="step-title" style="margin-top:0">${esc(cur.text)}</div><p class="step-detail">Pick up right where you were.</p>`
+          : `<div class="skel" style="width:85%"></div><div class="skel" style="width:60%;margin-top:10px"></div><p class="note">Finding an easy way back in...</p>`}
+      </div>
+      <div class="spacer"></div>
+      <div class="actions">
+        <button class="btn" data-a="comeback" ${b.loading ? "disabled" : ""}>Start this</button>
+        <button class="btn ghost" data-a="replan">Re-plan my week</button>
+      </div>`;
+  },
+
+  /* 8 · Plan */
+  plan() {
+    const g = goal(), t = TODAY();
+    const done = g.steps.filter((s) => s.status === "done").length;
+    const firstOpen = todo()[0];
+    const paused = S.goals.filter((x) => x.id !== g.id);
+    const row = (s) => {
+      if (ui.editing === s.id) return `
+        <div class="prow"><div class="edit-row">
+          <textarea class="field" data-f="editstep" rows="2" aria-label="Edit step">${esc(s.text)}</textarea>
+          <div class="mini"><button class="link small" data-a="saveedit">Save</button><button class="link small" style="color:var(--muted)" data-a="removestep" data-v="${s.id}">Remove step</button></div>
+        </div></div>`;
+      const when = s.status === "done" ? "Done" : s === firstOpen ? (s.day <= t ? "Next" : short(s.day)) : s.day <= t ? "Today" : short(s.day);
+      return `
+        <div class="prow ${s.status}">
+          <button class="check ${s.status === "done" ? "on" : s === firstOpen ? "next" : ""}" data-a="toggle" data-v="${s.id}" aria-label="${s.status === "done" ? "Mark not done" : "Mark done"}: ${esc(s.text)}">${s.status === "done" ? I.tick : ""}</button>
+          <button class="ptext" data-a="edit" data-v="${s.id}" aria-label="Edit: ${esc(s.text)}">${esc(s.text)}</button>
+          <span class="pwhen ${when === "Next" ? "next" : ""}">${when}</span>
+        </div>`;
+    };
+    return `
+      <div class="top"><span class="label" style="margin:0">Focus goal</span><button class="link" data-a="editgoal">Edit</button></div>
+      ${ui.editGoal ? `
+        <input class="field" data-f="goaltitle" value="${esc(g.title)}" aria-label="Goal name">
+        <div class="mini" style="display:flex;gap:14px;margin:10px 0 16px"><button class="link small" data-a="savegoal">Save</button></div>`
+        : `<h1>${esc(g.title)}</h1>`}
+      <p class="sub">When you skip a day, the steps just move. Nothing gets marked late.</p>
+      <div class="bar" role="progressbar" aria-valuenow="${done}" aria-valuemax="${g.steps.length}"><b style="width:${g.steps.length ? (done / g.steps.length) * 100 : 0}%"></b></div>
+      <p class="note" style="margin:8px 0 16px">${done} of ${g.steps.length} steps done</p>
+      ${g.steps.length ? `<div class="card plan">${g.steps.map(row).join("")}</div>` : ""}
+      ${ui.adding ? `
+        <div class="card" style="margin-top:12px"><textarea class="field" data-f="newstep" rows="2" placeholder="Your step" aria-label="New step"></textarea>
+        <div class="mini" style="display:flex;gap:14px;margin-top:10px"><button class="link small" data-a="savenew">Add</button><button class="link small" style="color:var(--muted)" data-a="canceladd">Cancel</button></div></div>`
+        : `<div class="actions"><button class="btn soft" data-a="adding">+ Add a step</button></div>`}
+      <p style="margin:14px 0 0"><button class="link small ${ui.busy ? "loading" : ""}" data-a="more">&#10022; ${ui.busy ? "Thinking..." : "Suggest more steps"}</button></p>
+      ${errBox()}
+      <div class="label">Paused goals</div>
+      ${paused.length ? `<div class="list">${paused.map((p) => `
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <div><div style="font-weight:600;font-size:17px">${esc(p.title)}</div><div class="note" style="margin:2px 0 0">Paused &middot; pick it up anytime</div></div>
+          <button class="link" data-a="switch" data-v="${p.id}">Switch</button>
+        </div>`).join("")}</div>` : `<p class="note" style="margin:0">None. Other goals wait here so Today only shows one thing.</p>`}
+      <p style="margin:14px 0 8px"><button class="link" data-a="newgoal">+ Add another goal</button></p>`;
+  },
+
+  /* Settings + test tools */
+  settings() {
+    const c = S.checkin;
+    return `
+      <h1>Settings</h1>
+      <div class="label" id="ci-l2">Check-in</div>
+      <div class="chips" role="group" aria-labelledby="ci-l2">${chip(c.mode === "daily", "mode", "daily", "Once a day")}${chip(c.mode === "open", "mode", "open", "Only when I open it")}</div>
+      ${c.mode === "daily" ? `<input class="field" type="time" data-f="checkin" value="${c.time}" aria-label="Check-in time" style="margin-top:12px">
+        <p class="note">When you tap "Add to Google Calendar" on Today, the step goes on your calendar at this time. The event's reminder is your one check-in.</p>` : `<p class="note">No reminders. The app only shows up when you open it.</p>`}
+
+      <div class="label">How this app works</div>
+      <ul class="why">
+        <li><b>One step at a time</b><span>Today shows only the next step that fits your time and energy, so there's nothing to choose between.</span></li>
+        <li><b>The AI suggests, you decide</b><span>Anything with a yellow tag came from the AI. Nothing goes in your plan until you keep it.</span></li>
+        <li><b>Stuck is normal</b><span>"I'm stuck" saves your note and offers a smaller step. Your note shows up again next time.</span></li>
+        <li><b>Nothing is ever late</b><span>"Not today" moves the step and the rest of the plan with it. No streaks, no missed counts.</span></li>
+        <li><b>Coming back is easy</b><span>After 2+ days away, you get "Welcome back" with where you left off and a 5-minute way back in.</span></li>
+      </ul>
+
+      <div class="label">For testing</div>
+      <div class="testbox">
+        <p class="note" style="margin:0">These are only here so the prototype can be tested without waiting.</p>
+        <button class="btn ghost" data-a="notify">Show today's check-in</button>
+        <button class="btn ghost" data-a="pretend">Pretend I've been away 3 days</button>
+        <button class="btn text" data-a="reset">${ui.confirmReset ? "Tap again to erase everything" : "Start over"}</button>
+      </div>
+      <p class="note">Your goals stay in this browser only. There's no account.</p>`;
+  },
+};
+
+function fmtTime(t) {
+  const [h, m] = t.split(":").map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+
+/* ---------- render ---------- */
+const TABBED = ["today", "plan", "settings", "welcome"];
+function render(keepScroll) {
+  const app = $("#app"), y = app.scrollTop;
+  const active = document.activeElement?.dataset?.f;
+  app.innerHTML = screens[ui.screen]();
+  if (keepScroll) { app.scrollTop = y; app.style.animation = "none"; } else { app.style.animation = ""; void app.offsetWidth; app.scrollTop = 0; }
+  const tab = ui.screen === "welcome" ? "today" : ui.screen;
+  $("#tabs").hidden = !TABBED.includes(ui.screen);
+  $("#tabs").innerHTML = ["today", "plan", "settings"].map((t) =>
+    `<button class="tab" data-a="go" data-v="${t}" ${tab === t ? 'aria-current="page"' : ""}>${I[t]}<span>${t[0].toUpperCase() + t.slice(1)}</span></button>`).join("");
+  if (active) { const el = app.querySelector(`[data-f="${active}"]`); if (el) { el.focus(); if (el.setSelectionRange && el.type !== "time" && el.type !== "date") el.setSelectionRange(el.value.length, el.value.length); } }
+  const auto = app.querySelector("[data-autofocus]"); auto?.focus();
+}
+const go = (screen) => { ui.screen = screen; ui.err = ""; ui.editing = null; ui.adding = false; ui.editGoal = false; ui.confirmReset = false; render(); };
+const commit = () => { save(); render(true); };
+
+/* ---------- AI actions ---------- */
+async function suggest(more) {
+  if (ui.busy) return;
+  ui.busy = true; ui.err = ""; render(true);
+  const d = ui.draft, g = more ? goal() : null;
+  try {
+    const out = await ai("plan", more
+      ? { goal: g.title, where: g.where, minutes: g.daily, done: g.steps.filter((s) => s.status === "done").map((s) => s.text), planned: todo(g).map((s) => s.text) }
+      : { goal: d.title, where: d.where, minutes: d.daily });
+    const steps = (out.steps || []).map((s) => ({ ...cleanStep(s), pick: "keep" })).filter((s) => s.text);
+    if (!steps.length) throw new Error("empty");
+    ui.draft = more ? { title: g.title, more: true, steps } : { ...d, steps };
+    ui.busy = false; go("setup2");
+  } catch {
+    ui.busy = false; ui.err = AI_FAIL; render(true);
+  }
+}
+async function loadComeback() {
+  const b = ui.back, cur = todo()[0];
+  b.loading = true;
+  try {
+    const out = await ai("comeback", { goal: goal().title, step: cur.text, note: lastNote(), days: b.days });
+    b.step = cleanStep(out.step); if (!b.step.text) throw 0;
+  } catch { b.failed = true; }
+  b.loading = false;
+  if (ui.screen === "welcome") render(true);
+}
+async function smaller(again) {
+  if (ui.busy) return;
+  const st = ui.stuck, s = goal().steps.find((x) => x.id === st.id);
+  ui.busy = true; ui.err = ""; render(true);
+  try {
+    const out = await ai("smaller", { goal: goal().title, step: s.text, note: st.note, minutes: ui.time, avoid: again ? st.suggestion?.text : "" });
+    st.suggestion = cleanStep(out.step); if (!st.suggestion.text) throw 0;
+  } catch { ui.err = AI_FAIL; }
+  ui.busy = false; render(true);
+}
+async function fit(id) {
+  if (ui.busy) return;
+  const s = goal().steps.find((x) => x.id === id);
+  ui.busy = true; ui.err = ""; render(true);
+  try {
+    const out = await ai("smaller", { goal: goal().title, step: s.text, minutes: ui.time, reason: `They only have ${timeLabel(ui.time)} and ${ui.energy} energy right now.` });
+    const n = cleanStep(out.step); if (!n.text) throw 0;
+    snap(); insertBefore(s, n); ui.pin = n.id; save();
+    toast("Added a smaller step. The bigger one is still in your plan.", true);
+  } catch { ui.err = AI_FAIL; }
+  ui.busy = false; render(true);
+}
+function insertBefore(ref, step) {
+  const g = goal(); step.day = TODAY();
+  g.steps.splice(g.steps.indexOf(ref), 0, step);
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-a]"); if (!el || el.disabled) return;
+  const a = el.dataset.a, v = el.dataset.v, d = ui.draft, t = TODAY();
+  const g = goal(), byId = (id) => g?.steps.find((s) => s.id === id);
+  switch (a) {
+    case "go": if (v === "plan" && !g) return; ui.draft = null; return go(v);
+    case "daily": d.daily = v === "varies" ? v : Number(v); return render(true);
+    case "example": Object.assign(d, { title: "Finish my portfolio website", where: "Saved a lot of tutorials and made a Notion board, but haven't started the actual site." }); return render(true);
+    case "suggest": return suggest(false);
+    case "ownsteps": d.steps = [{ ...cleanStep({ text: "" }, "me"), pick: "edit" }]; ui.err = ""; return go("setup2");
+    case "pick": d.steps[el.dataset.i].pick = v; render(true); if (v === "edit") $(`[data-step="${el.dataset.i}"]`)?.focus(); return;
+    case "addown": d.steps.push({ ...cleanStep({ text: "" }, "me"), pick: "edit" }); render(true); $(`[data-step="${d.steps.length - 1}"]`)?.focus(); return;
+    case "usesteps": {
+      const kept = d.steps.filter((s) => s.pick !== "skip" && s.text.trim()).map(({ pick, ...s }) => s);
+      if (d.more) {
+        const start = todo().length ? addDays(todo().reduce((m, s) => (s.day > m ? s.day : m), t), 1) : t;
+        kept.forEach((s, i) => (s.day = addDays(start, i)));
+        g.steps.push(...kept); save(); ui.draft = null; toast(`Added ${kept.length} step${kept.length > 1 ? "s" : ""} to your plan.`);
+        return go("plan");
+      }
+      kept.forEach((s, i) => (s.day = addDays(t, i)));
+      const ng = { id: uid(), title: d.title.trim(), where: d.where.trim(), daily: d.daily, steps: kept };
+      S.goals.push(ng); S.focus = ng.id; S.stoppedOn = null; save();
+      if (typeof d.daily === "number") ui.time = Math.min(60, d.daily);
+      if (d.extra) { ui.draft = null; toast("New focus goal. Your other goal is paused."); return go("today"); }
+      return go("setup3");
+    }
+    case "mode": S.checkin.mode = v; return commit();
+    case "finish": if (v === "skip") S.checkin.mode = "open"; save(); ui.draft = null; return go("today");
+    case "time": ui.time = Number(v); ui.pin = null; ui.err = ""; return render(true);
+    case "energy": ui.energy = v; ui.pin = null; ui.err = ""; return render(true);
+    case "done": {
+      snap(); const s = byId(v); s.status = "done"; s.doneOn = t; s.note = ""; ui.pin = null; save();
+      toast("Done. That counts.", true); return render(true);
+    }
+    case "stuck": { const s = byId(v); ui.stuck = { id: v, note: s.note || "", suggestion: null }; return go("stuck"); }
+    case "smaller": return smaller(v === "again");
+    case "trysmaller": {
+      snap(); const s = byId(ui.stuck.id); s.note = ui.stuck.note.trim(); insertBefore(s, ui.stuck.suggestion); ui.pin = ui.stuck.suggestion.id; save();
+      toast("Smaller step added. Your note is saved.", true); return go("today");
+    }
+    case "stopday": { snap(); byId(ui.stuck.id).note = ui.stuck.note.trim(); S.stoppedOn = t; save(); toast("Note saved. See you next time.", true); return go("today"); }
+    case "unstop": S.stoppedOn = null; return commit();
+    case "nottoday": ui.move = { id: v, when: "tomorrow", day: "", reason: "" }; return go("nottoday");
+    case "when": ui.move.when = v; return render(true);
+    case "reason": ui.move.reason = ui.move.reason === v ? "" : v; return render(true);
+    case "moveit": {
+      const m = ui.move, s = byId(m.id), target = m.when === "tomorrow" ? addDays(t, 1) : m.day;
+      const shift = between(s.day < t ? t : s.day, target);
+      snap();
+      g.steps.slice(g.steps.indexOf(s)).filter((x) => x.status === "todo").forEach((x) => (x.day = addDays(x.day < t ? t : x.day, shift)));
+      s.skipReason = m.reason; ui.pin = null; save();
+      toast(`Moved to ${nice(target)}. The rest moved with it.`, true); return go("today");
+    }
+    case "pullnext": { snap(); const s = byId(v); s.day = t; ui.pin = s.id; save(); return render(true); }
+    case "more": if (!g) return; ui.draft = null; return suggest(true);
+    case "fit": return fit(v);
+    case "comeback": {
+      const b = ui.back, cur = todo()[0];
+      if (b.step) { insertBefore(cur, b.step); ui.pin = b.step.id; } else ui.pin = cur.id;
+      ui.back = null; save(); return go("today");
+    }
+    case "replan": { todo().forEach((s, i) => (s.day = addDays(t, i))); ui.back = null; save(); toast("Spread out from today, one step a day."); return go("plan"); }
+    case "toggle": {
+      snap(); const s = byId(v);
+      if (s.status === "done") { s.status = "todo"; s.day = t; s.doneOn = null; } else { s.status = "done"; s.doneOn = t; }
+      save(); return render(true);
+    }
+    case "edit": ui.editing = v; ui.adding = false; render(true); $('[data-f="editstep"]')?.focus(); return;
+    case "saveedit": { const s = byId(ui.editing), val = $('[data-f="editstep"]').value.trim(); if (val) { s.text = val; s.by = "me"; } ui.editing = null; return commit(); }
+    case "removestep": { snap(); g.steps.splice(g.steps.indexOf(byId(v)), 1); ui.editing = null; save(); toast("Step removed.", true); return render(true); }
+    case "adding": ui.adding = true; ui.editing = null; render(true); $('[data-f="newstep"]')?.focus(); return;
+    case "canceladd": ui.adding = false; return render(true);
+    case "savenew": {
+      const val = $('[data-f="newstep"]').value.trim(); ui.adding = false;
+      if (val) { const last = todo().reduce((m, s) => (s.day > m ? s.day : m), addDays(t, -1)); g.steps.push({ ...cleanStep({ text: val, minutes: 15 }, "me"), detail: "", day: addDays(last, 1) }); }
+      return commit();
+    }
+    case "editgoal": ui.editGoal = !ui.editGoal; render(true); $('[data-f="goaltitle"]')?.focus(); return;
+    case "savegoal": { const val = $('[data-f="goaltitle"]').value.trim(); if (val) g.title = val; ui.editGoal = false; return commit(); }
+    case "switch": S.focus = v; S.stoppedOn = null; ui.pin = null; rollForward(); save(); toast(`Switched. "${g.title}" is paused.`); return go("today");
+    case "newgoal": ui.draft = null; ui.err = ""; return go("setup1");
+    case "notify": return notify();
+    case "pretend": S.lastActive = addDays(t, -3); S.stoppedOn = null; save(); location.reload(); return;
+    case "reset": if (!ui.confirmReset) { ui.confirmReset = true; return render(true); } try { localStorage.removeItem(STORE); } catch {} location.reload(); return;
+    case "undo": if (undoSnap) { S = JSON.parse(undoSnap); undoSnap = null; ui.pin = null; save(); $("#toast").innerHTML = ""; render(true); } return;
+  }
+});
+
+document.addEventListener("input", (e) => {
+  const f = e.target.dataset.f, i = e.target.dataset.step, val = e.target.value;
+  if (i != null) { ui.draft.steps[i].text = val; ui.draft.steps[i].by = "me"; const btn = $('[data-a="usesteps"]'); if (btn) btn.disabled = !ui.draft.steps.some((s) => s.pick !== "skip" && s.text.trim()); return; }
+  if (f === "title" || f === "where") { ui.draft[f] = val; const b = $('[data-a="suggest"]'); if (b) b.disabled = !ui.draft.title.trim(); return; }
+  if (f === "stucknote") { ui.stuck.note = val; return; }
+  if (f === "checkin" && val) { S.checkin.time = val; save(); return; }
+  if (f === "moveday") { ui.move.day = val >= addDays(TODAY(), 1) ? val : ""; render(true); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || e.shiftKey) return;
+  const f = e.target.dataset?.f;
+  const map = { editstep: "saveedit", newstep: "savenew", goaltitle: "savegoal", title: null };
+  if (f in map) { e.preventDefault(); if (map[f]) $(`[data-a="${map[f]}"]`)?.click(); else $("#g-where")?.focus(); }
+});
+
+/* Screen 9: the one check-in. In v1 the real one is the calendar reminder; this shows what it looks like. */
+function notify() {
+  const p = goal() && pick();
+  const text = p ? `Your ${p.step.minutes} min step: ${p.step.text}` : "Nothing planned today. Open to see what's next.";
+  const n = document.createElement("button");
+  n.className = "notif";
+  n.innerHTML = `<span class="ico">${I.today.replace('stroke="currentColor"', 'stroke="#fff"')}</span><span><b>Next Step</b> <small>&middot; now</small><br>${esc(text)}<br><small>Tap to open</small></span>`;
+  n.onclick = () => { n.remove(); go("today"); };
+  $("#device").appendChild(n);
+  setTimeout(() => n.remove(), 7000);
+}
+
+render();
+</script>
+</body>
+</html>
