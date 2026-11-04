@@ -63,6 +63,20 @@ ${b.avoid ? `Don't suggest this again, they wanted a different way: ${clip(b.avo
 Suggest one smaller version of that step that gets around what they're stuck on.
 It should take about ${Math.min(10, mins)} minutes or less and work on low energy. It's fine if one sentence or one tiny thing counts as done.`,
       };
+    case "adapt": {
+      const energy = { low: "low: tired, wants something gentle and easy to keep going", okay: "okay: normal", good: "good: lots of energy, up for something harder or more focused" }[b.energy] || "okay: normal";
+      return {
+        schema: ONE,
+        prompt: `Goal: ${goal}
+Today's planned step: ${clip(b.step, 200)}
+${b.detail ? `Its detail: ${clip(b.detail, 200)}` : ""}
+
+Right now they have ${mins === 60 ? "about 1 hour" : `about ${mins} minutes`} and their energy is ${energy}.
+Rewrite today's step so it fits right now. Keep it the same piece of work, moving the same goal forward.
+Use most of the time they have (aim for about ${mins} minutes). Match the energy: low means gentle and easy to keep going, even if it's longer; good means more focus or challenge, even if it's short.
+Set "minutes" to about ${mins} and "energy" to "${["low", "okay", "good"].includes(b.energy) ? b.energy : "okay"}".`,
+      };
+    }
     case "comeback":
       return {
         schema: ONE,

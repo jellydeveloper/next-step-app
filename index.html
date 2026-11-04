@@ -186,7 +186,7 @@ function rollForward() {
 }
 
 /* ---------- screen state (not saved) ---------- */
-const ui = { screen: "today", time: 15, energy: "low", draft: null, pin: null, stuck: null, move: null, back: null, busy: false, err: "" };
+const ui = { screen: "today", time: null, energy: null, tuned: {}, draft: null, pin: null, stuck: null, move: null, back: null, busy: false, err: "" };
 
 /* first open of the day after 2+ days away shows Welcome back instead of Today */
 const away = between(S.lastActive, TODAY());
@@ -221,9 +221,21 @@ function available() {
 }
 function pick() {
   const list = available();
-  if (ui.pin) { const p = list.find((s) => s.id === ui.pin); if (p) return { step: p, fits: true }; }
-  const fit = list.find((s) => s.minutes <= ui.time && RANK[s.energy] <= RANK[ui.energy]);
-  return fit ? { step: fit, fits: true } : list[0] ? { step: list[0], fits: false } : null;
+  const step = (ui.pin && list.find((s) => s.id === ui.pin)) || list[0];
+  return step ? { step } : null;
+}
+/* Today's step, rewritten by the AI for the time and energy picked right now. Cached per combo. */
+const tuneKey = (s) => `${s.id}|${s.text}|${ui.time}|${ui.energy}`;
+async function tune() {
+  const p = goal() && pick(); if (!p || !ui.time) return;
+  const k = tuneKey(p.step); if (ui.tuned[k]) return render(true);
+  ui.tuned[k] = { loading: true }; render(true);
+  try {
+    const out = await ai("adapt", { goal: goal().title, step: p.step.text, detail: p.step.detail, minutes: ui.time, energy: ui.energy });
+    const n = cleanStep(out.step); if (!n.text) throw 0;
+    ui.tuned[k] = n;
+  } catch { ui.tuned[k] = { failed: true }; }
+  if (ui.screen === "today") render(true);
 }
 function calendarLink(step) {
   const [h, m] = (S.checkin.time || "16:00").split(":").map(Number);
@@ -376,22 +388,23 @@ const screens = {
         </div>`;
     }
 
-    const s = p.step;
-    const long = s.minutes > ui.time, hard = RANK[s.energy] > RANK[ui.energy];
-    const tag = p.fits
-      ? `<span class="tag">Fits ${timeLabel(ui.time)} &middot; ${ui.energy} energy</span>`
-      : `<span class="tag plain">${[long && `About ${s.minutes} min`, hard && `Needs ${s.energy} energy`].filter(Boolean).join(" &middot; ")} &middot; more than you ${hard && !long ? "have" : "picked"}</span>`;
-    const fitLabel = long && hard ? `Make a shorter, easier version` : hard ? "Make an easier version" : `Make a version that fits ${timeLabel(ui.time)}`;
+    const s = p.step, tn = ui.time ? ui.tuned[tuneKey(s)] : null, shown = tn?.text ? { ...s, ...tn, id: s.id, day: s.day } : s;
+    const now = `${timeLabel(ui.time)} &middot; ${ui.energy} energy`;
+    const body = tn?.loading
+      ? `<span class="tag">Adjusting for ${now}</span><div class="skel" style="margin:16px 0 10px;width:85%"></div><div class="skel" style="width:60%"></div>`
+      : `${tn?.text ? `<span class="tag">Adjusted for ${now}</span>` : `<span class="tag plain">Planned &middot; about ${s.minutes} min</span>`}
+        <div class="step-title">${esc(shown.text)}</div>
+        ${shown.detail ? `<p class="step-detail">${esc(shown.detail)}</p>` : ""}
+        ${tn?.text ? `<p class="note">Planned step: ${esc(s.text)}</p>` : ""}
+        ${tn?.failed ? `<p class="note">Couldn't adjust it this time. Tap your time or energy again to retry.</p>` : ""}
+        ${!ui.time ? `<p class="note">Pick your time and energy, and this step changes to fit.</p>` : ""}`;
     return `${head}${pickers}
       <div class="label">Your next step</div>
       <div class="card focus">
-        ${tag}
-        <div class="step-title">${esc(s.text)}</div>
-        ${s.detail ? `<p class="step-detail">${esc(s.detail)}</p>` : ""}
-        ${!p.fits ? `<p class="note"><button class="link small ${ui.busy ? "loading" : ""}" data-a="fit" data-v="${s.id}">${ui.busy ? "Making it smaller..." : fitLabel}</button></p>` : ""}
+        ${body}
       </div>
       ${errBox()}
-      <p style="margin:14px 0 0"><a class="link" href="${esc(calendarLink(s))}" target="_blank" rel="noopener">${I.cal} Add to Google Calendar</a></p>
+      <p style="margin:14px 0 0"><a class="link" href="${esc(calendarLink(shown))}" target="_blank" rel="noopener">${I.cal} Add to Google Calendar</a></p>
       ${S.checkin.mode === "daily" ? `<p class="note" style="margin-top:4px">Goes on your calendar at ${fmtTime(S.checkin.time)}. That reminder is your check-in.</p>` : ""}
       <div class="spacer"></div>
       <div class="actions">
@@ -531,7 +544,7 @@ const screens = {
 
       <div class="label">How this app works</div>
       <ul class="why">
-        <li><b>One step at a time</b><span>Today shows only the next step that fits your time and energy, so there's nothing to choose between.</span></li>
+        <li><b>One step at a time</b><span>Today shows only the next step, adjusted to the time and energy you have right now, so there's nothing to choose between.</span></li>
         <li><b>The AI suggests, you decide</b><span>Anything with a yellow tag came from the AI. Nothing goes in your plan until you keep it.</span></li>
         <li><b>Stuck is normal</b><span>"I'm stuck" saves your note and offers a smaller step. Your note shows up again next time.</span></li>
         <li><b>Nothing is ever late</b><span>"Not today" moves the step and the rest of the plan with it. No streaks, no missed counts.</span></li>
@@ -608,18 +621,6 @@ async function smaller(again) {
   } catch { ui.err = AI_FAIL; }
   ui.busy = false; render(true);
 }
-async function fit(id) {
-  if (ui.busy) return;
-  const s = goal().steps.find((x) => x.id === id);
-  ui.busy = true; ui.err = ""; render(true);
-  try {
-    const out = await ai("smaller", { goal: goal().title, step: s.text, minutes: ui.time, reason: `They only have ${timeLabel(ui.time)} and ${ui.energy} energy right now.` });
-    const n = cleanStep(out.step); if (!n.text) throw 0;
-    snap(); insertBefore(s, n); ui.pin = n.id; save();
-    toast("Added a smaller step. The bigger one is still in your plan.", true);
-  } catch { ui.err = AI_FAIL; }
-  ui.busy = false; render(true);
-}
 function insertBefore(ref, step) {
   const g = goal(); step.day = TODAY();
   g.steps.splice(g.steps.indexOf(ref), 0, step);
@@ -650,14 +651,13 @@ document.addEventListener("click", (e) => {
       kept.forEach((s, i) => (s.day = addDays(t, i)));
       const ng = { id: uid(), title: d.title.trim(), where: d.where.trim(), daily: d.daily, steps: kept };
       S.goals.push(ng); S.focus = ng.id; S.stoppedOn = null; save();
-      if (typeof d.daily === "number") ui.time = Math.min(60, d.daily);
       if (d.extra) { ui.draft = null; toast("New focus goal. Your other goal is paused."); return go("today"); }
       return go("setup3");
     }
     case "mode": S.checkin.mode = v; return commit();
     case "finish": if (v === "skip") S.checkin.mode = "open"; save(); ui.draft = null; return go("today");
-    case "time": ui.time = Number(v); ui.pin = null; ui.err = ""; return render(true);
-    case "energy": ui.energy = v; ui.pin = null; ui.err = ""; return render(true);
+    case "time": ui.time = Number(v); ui.energy ||= "okay"; return tune();
+    case "energy": ui.energy = v; ui.time ||= [15, 30, 60].includes(g.daily) ? g.daily : 30; return tune();
     case "done": {
       snap(); const s = byId(v); s.status = "done"; s.doneOn = t; s.note = ""; ui.pin = null; save();
       toast("Done. That counts.", true); return render(true);
@@ -683,7 +683,6 @@ document.addEventListener("click", (e) => {
     }
     case "pullnext": { snap(); const s = byId(v); s.day = t; ui.pin = s.id; save(); return render(true); }
     case "more": if (!g) return; ui.draft = null; return suggest(true);
-    case "fit": return fit(v);
     case "comeback": {
       const b = ui.back, cur = todo()[0];
       if (b.step) { insertBefore(cur, b.step); ui.pin = b.step.id; } else ui.pin = cur.id;

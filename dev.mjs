@@ -28,7 +28,9 @@ createServer(async (req, res) => {
     if (FAKE) {
       await new Promise((r) => setTimeout(r, 900));
       res.writeHead(200, { "content-type": "application/json" });
-      return res.end(JSON.stringify(fake(JSON.parse(raw).kind)));
+      const b = JSON.parse(raw);
+      if (b.kind === "adapt") return res.end(JSON.stringify({ step: { text: `${b.step} (${b.minutes} min, ${b.energy} energy version)`, detail: "Canned test answer.", minutes: b.minutes, energy: b.energy } }));
+      return res.end(JSON.stringify(fake(b.kind)));
     }
     const out = await POST(new Request("http://x/api/ai", { method: "POST", body: raw }));
     res.writeHead(out.status, { "content-type": "application/json" });
