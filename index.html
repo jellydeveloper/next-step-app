@@ -377,16 +377,18 @@ const screens = {
     }
 
     const s = p.step;
+    const long = s.minutes > ui.time, hard = RANK[s.energy] > RANK[ui.energy];
     const tag = p.fits
       ? `<span class="tag">Fits ${timeLabel(ui.time)} &middot; ${ui.energy} energy</span>`
-      : `<span class="tag plain">About ${s.minutes} min &middot; more than you picked</span>`;
+      : `<span class="tag plain">${[long && `About ${s.minutes} min`, hard && `Needs ${s.energy} energy`].filter(Boolean).join(" &middot; ")} &middot; more than you ${hard && !long ? "have" : "picked"}</span>`;
+    const fitLabel = long && hard ? `Make a shorter, easier version` : hard ? "Make an easier version" : `Make a version that fits ${timeLabel(ui.time)}`;
     return `${head}${pickers}
       <div class="label">Your next step</div>
       <div class="card focus">
         ${tag}
         <div class="step-title">${esc(s.text)}</div>
         ${s.detail ? `<p class="step-detail">${esc(s.detail)}</p>` : ""}
-        ${!p.fits ? `<p class="note"><button class="link small ${ui.busy ? "loading" : ""}" data-a="fit" data-v="${s.id}">${ui.busy ? "Making it smaller..." : `Make a version that fits ${timeLabel(ui.time)}`}</button></p>` : ""}
+        ${!p.fits ? `<p class="note"><button class="link small ${ui.busy ? "loading" : ""}" data-a="fit" data-v="${s.id}">${ui.busy ? "Making it smaller..." : fitLabel}</button></p>` : ""}
       </div>
       ${errBox()}
       <p style="margin:14px 0 0"><a class="link" href="${esc(calendarLink(s))}" target="_blank" rel="noopener">${I.cal} Add to Google Calendar</a></p>
