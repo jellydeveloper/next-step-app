@@ -80,6 +80,9 @@ textarea.field{min-height:84px}
 
 .list{display:grid;gap:12px}
 .seg{display:flex;gap:8px;margin-top:12px}
+.card.own{position:relative;padding-top:44px}
+.x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:24px;line-height:1;display:grid;place-items:center}
+.x:hover{background:var(--paper);color:var(--ink)}
 .seg .chip{padding:7px 16px}
 .skipped .s-text{color:var(--muted);text-decoration:line-through}
 .note{font-size:14px;color:var(--muted);margin-top:8px}
@@ -293,7 +296,8 @@ const screens = {
       <p class="sub" style="margin-top:10px">Keep, change, or skip each step. Nothing is final.</p>
       <div class="list">
         ${d.steps.map((s, i) => `
-          <div class="card ${s.pick === "skip" ? "skipped" : ""}">
+          <div class="card ${s.pick === "skip" ? "skipped" : ""} ${s.own ? "own" : ""}">
+            ${s.own ? `<button class="x" data-a="dropown" data-i="${i}" aria-label="Remove this step">&times;</button>` : ""}
             ${s.pick === "edit"
               ? `<textarea class="field" data-step="${i}" rows="2" aria-label="Edit step">${esc(s.text)}</textarea>`
               : `<div class="s-text" style="font-size:17px;font-weight:500">${esc(s.text) || "<span style='color:var(--muted)'>Your step</span>"}</div>
@@ -629,11 +633,12 @@ document.addEventListener("click", (e) => {
     case "daily": d.daily = v === "varies" ? v : Number(v); return render(true);
     case "example": Object.assign(d, { title: "Finish my portfolio website", where: "Saved a lot of tutorials and made a Notion board, but haven't started the actual site." }); return render(true);
     case "suggest": return suggest(false);
-    case "ownsteps": d.steps = [{ ...cleanStep({ text: "" }, "me"), pick: "edit" }]; ui.err = ""; return go("setup2");
+    case "ownsteps": d.steps = [{ ...cleanStep({ text: "" }, "me"), pick: "edit", own: true }]; ui.err = ""; return go("setup2");
     case "pick": d.steps[el.dataset.i].pick = v; render(true); if (v === "edit") $(`[data-step="${el.dataset.i}"]`)?.focus(); return;
-    case "addown": d.steps.push({ ...cleanStep({ text: "" }, "me"), pick: "edit" }); render(true); $(`[data-step="${d.steps.length - 1}"]`)?.focus(); return;
+    case "addown": d.steps.push({ ...cleanStep({ text: "" }, "me"), pick: "edit", own: true }); render(true); $(`[data-step="${d.steps.length - 1}"]`)?.focus(); return;
+    case "dropown": d.steps.splice(el.dataset.i, 1); return render(true);
     case "usesteps": {
-      const kept = d.steps.filter((s) => s.pick !== "skip" && s.text.trim()).map(({ pick, ...s }) => s);
+      const kept = d.steps.filter((s) => s.pick !== "skip" && s.text.trim()).map(({ pick, own, ...s }) => s);
       if (d.more) {
         const start = todo().length ? addDays(todo().reduce((m, s) => (s.day > m ? s.day : m), t), 1) : t;
         kept.forEach((s, i) => (s.day = addDays(start, i)));
