@@ -9,8 +9,11 @@ Write like a friendly, plain-spoken person: short, concrete, everyday words. No 
 Each step is one action the person can start right away and finish in one sitting.
 Start from where they actually are, not from zero.
 Never mention deadlines, being behind, streaks, productivity, or guilt.
-"text" is the step itself, written as an instruction, at most 12 words.
-"detail" is one short sentence that makes it easier to start or says what counts as done.`;
+Rules for every step:
+- One piece of work per step. Don't chain several tasks ("sort, then wash, then fold").
+- "text" is the step itself, written as an instruction, at most 12 words.
+- "detail" starts with the first physical move (open the file, pick up the book) and ends with what counts as done ("Done when ...").
+- Keep "detail" short: one or two sentences, or at most 3 short lines when the step is split into parts.`;
 
 const STEP = {
   type: "object",
@@ -64,17 +67,25 @@ Suggest one smaller version of that step that gets around what they're stuck on.
 It should take about ${Math.min(10, mins)} minutes or less and work on low energy. It's fine if one sentence or one tiny thing counts as done.`,
       };
     case "adapt": {
-      const energy = { low: "low: tired, wants something gentle and easy to keep going", okay: "okay: normal", good: "good: lots of energy, up for something harder or more focused" }[b.energy] || "okay: normal";
+      const en = ["low", "okay", "good"].includes(b.energy) ? b.energy : "okay";
+      const energy = {
+        low: "LOW. Give them mechanical work that needs no new ideas or decisions: skimming, sorting, copying, listing, tidying, re-reading. No blank-page writing, no hard choices.",
+        okay: "OKAY. Normal work on the step.",
+        good: "GOOD. Point them at the hardest, most valuable part of the step: writing or making something new, deciding, recalling from memory, practice problems.",
+      }[en];
       return {
         schema: ONE,
         prompt: `Goal: ${goal}
 Today's planned step: ${clip(b.step, 200)}
 ${b.detail ? `Its detail: ${clip(b.detail, 200)}` : ""}
 
-Right now they have ${mins === 60 ? "about 1 hour" : `about ${mins} minutes`} and their energy is ${energy}.
-Rewrite today's step so it fits right now. Keep it the same piece of work, moving the same goal forward.
-Use most of the time they have (aim for about ${mins} minutes). Match the energy: low means gentle and easy to keep going, even if it's longer; good means more focus or challenge, even if it's short.
-Set "minutes" to about ${mins} and "energy" to "${["low", "okay", "good"].includes(b.energy) ? b.energy : "okay"}".`,
+Right now they have ${mins === 60 ? "about 1 hour" : `about ${mins} minutes`}. Their energy is ${energy}
+Rewrite today's step for right now. Stay on the same piece of work; don't pull in the next step of their plan.
+
+Energy changes the kind of work. Time changes how much of it.
+Don't pad: if this work honestly takes less than ${mins} minutes, size it to what it takes and end the detail with "If you finish early, you can stop there."
+${mins >= 30 ? `Split it into 2 or 3 short parts. Write "detail" as one part per line, each starting with its minutes, like "15 min: read sections 1 and 2". ${en === "low" ? "Include one short break as its own line. " : ""}Put "Done when ..." at the end of the last line.` : `Keep "detail" to one or two sentences, ending with "Done when ...".`}
+Set "minutes" to the real total and "energy" to "${en}".`,
       };
     }
     case "comeback":
