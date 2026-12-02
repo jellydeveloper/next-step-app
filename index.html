@@ -54,8 +54,8 @@ h1{font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.02em;margin:
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:var(--pill);padding:8px 16px;font-size:15px;font-weight:500;transition:background-color .15s var(--ease),color .15s var(--ease),box-shadow .15s var(--ease)}
 .chip[aria-pressed="true"]{background:var(--accent-soft);border-color:transparent;color:var(--accent-dark)}
-.chips[role="group"],.seg{display:flex;flex-wrap:nowrap;gap:2px;background:var(--fill);border-radius:12px;padding:3px}
-.chips[role="group"] .chip,.seg .chip{flex:1;border:0;background:transparent;border-radius:9px;padding:8px 4px;color:var(--muted)}
+.chips[role="group"],.seg{display:flex;flex-wrap:nowrap;gap:2px;background:var(--fill);border-radius:12px;padding:4px}
+.chips[role="group"] .chip,.seg .chip{flex:1;border:0;background:transparent;border-radius:8px;padding:8px 4px;color:var(--muted)}
 .chips[role="group"] .chip[aria-pressed="true"],.seg .chip[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(31,42,51,.12),0 0 0 .5px rgba(31,42,51,.04)}
 
 .field{width:100%;border:1px solid var(--line);background:var(--card);border-radius:var(--rc);padding:12px 16px;resize:none;outline:none}
@@ -371,7 +371,7 @@ const screens = {
       const n = g.steps.find((s) => s.note && s.status === "todo");
       return `${head}
         <div class="rest">
-          <h1>That's it for today.</h1>
+          <h1>That's it for today</h1>
           <p class="sub">Your note is saved. Next time, you'll start from it, not from zero.</p>
           ${n ? `<div class="card soft"><div class="label" style="margin-top:0">Your note</div>"${esc(n.note)}"</div>` : ""}
         </div>
@@ -444,18 +444,19 @@ const screens = {
       <textarea class="field" data-f="stucknote" rows="3" placeholder="e.g. I don't know what to say about myself that isn't boring" aria-label="Where you got stuck">${esc(st.note)}</textarea>
       ${st.suggestion ? `
         <div class="label">Smaller version <span class="tag">Suggestion</span></div>
-        <div class="card">
-          <div class="step-title" style="margin-top:0">${esc(st.suggestion.text)}</div>
-          <p class="step-detail">About ${st.suggestion.minutes} min${st.suggestion.detail ? ` &middot; ${esc(st.suggestion.detail)}` : ""}</p>
+        <div class="card focus" style="--tint:var(--t-low);--tint-ink:var(--k-low)">
+          ${meta(`<span class="tag plain">About ${st.suggestion.minutes} min</span>`)}
+          <div class="step-title">${esc(st.suggestion.text)}</div>
+          ${st.suggestion.detail ? `<p class="step-detail">${esc(st.suggestion.detail)}</p>` : ""}
         </div>` : ""}
       ${errBox()}
       <div class="spacer"></div>
       <div class="actions">
         ${st.suggestion
           ? `<button class="btn" data-a="trysmaller">Try this instead</button>
-             <button class="btn ghost ${ui.busy ? "loading" : ""}" data-a="smaller" data-v="again">Ask a different way</button>`
+             <button class="btn text ${ui.busy ? "loading" : ""}" data-a="smaller" data-v="again">Ask a different way</button>`
           : `<button class="btn ${ui.busy ? "loading" : ""}" data-a="smaller">${ui.busy ? "Finding a smaller step" : "Show me a smaller step"}</button>`}
-        <button class="btn soft" data-a="stopday">Save my note and stop for today</button>
+        <button class="btn ghost" data-a="stopday">Save my note and stop for today</button>
       </div>`;
   },
 
@@ -486,15 +487,15 @@ const screens = {
       <div class="top"><span class="goalname">${esc(g.title)}</span></div>
       <h1>Welcome back</h1>
       <p class="sub">Here's where you left off on ${parse(b.since).toLocaleDateString("en-US", { weekday: "long" })}. No catching up needed.</p>
-      <div class="card soft">
+      <div class="card">
         <div class="label" style="margin-top:0">You were on</div>
         <div style="font-weight:500;font-size:17px">${esc(cur.text)}</div>
         ${note ? `<div class="label">Your note</div><div>"${esc(note)}"</div>` : ""}
       </div>
       <div class="label">Easy way back in <span class="tag">Suggestion</span></div>
-      <div class="card focus">
-        ${b.step ? `<div class="step-title" style="margin-top:0">${esc(b.step.text)}</div><p class="step-detail">About ${b.step.minutes} min</p>`
-          : b.failed ? `<div class="step-title" style="margin-top:0">${esc(cur.text)}</div><p class="step-detail">Pick up right where you were.</p>`
+      <div class="card focus" style="--tint:var(--t-low);--tint-ink:var(--k-low)">
+        ${b.step ? `${meta(`<span class="tag plain">About ${b.step.minutes} min</span>`)}<div class="step-title">${esc(b.step.text)}</div>`
+          : b.failed ? `${meta(`<span class="tag plain">Where you were</span>`)}<div class="step-title">${esc(cur.text)}</div><p class="step-detail">Pick up right where you were.</p>`
           : `<div class="skel" style="width:85%"></div><div class="skel" style="width:60%;margin-top:12px"></div><p class="note">Finding an easy way back in...</p>`}
       </div>
       <div class="spacer"></div>
