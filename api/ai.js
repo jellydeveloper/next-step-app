@@ -88,8 +88,8 @@ Right now they have ${mins === 60 ? "about 1 hour" : `about ${mins} minutes`}. T
 Rewrite today's step for right now. Stay on the same piece of work; don't pull in the next step of their plan.
 
 Energy changes the kind of work. Time changes how much of it.
-Don't pad: if this work honestly takes less than ${mins} minutes, size it to what it takes and end the detail with "If you finish early, you can stop there."
-${mins >= 30 ? `Split it into 2 or 3 short parts. Write "detail" as one part per line, each starting with its minutes, like "15 min: read sections 1 and 2". ${en === "low" ? "Include one short break as its own line. " : ""}Put "Done when ..." at the end of the last line.` : `Keep "detail" to one or two sentences, ending with "Done when ...".`}
+Don't pad: if this work honestly takes less than ${mins} minutes, size it to what it takes. Never stretch it to fill the time.
+Only if the work itself takes 25 minutes or more, split it into 2 or 3 short parts: write "detail" as one part per line, each starting with its minutes, like "15 min: read sections 1 and 2"${en === "low" ? ", and include one short break as its own line" : ""}, with "Done when ..." at the end of the last line. Otherwise keep "detail" to one or two sentences, ending with "Done when ...". Don't split a short task into pieces.
 Set "minutes" to the real total and "energy" to "${en}".`,
       };
     }

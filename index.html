@@ -411,6 +411,7 @@ const screens = {
       : `${meta(tn?.text ? `<span class="tag">Adjusted for ${now}</span>` : `<span class="tag plain">Planned &middot; about ${s.minutes} min</span>`)}
         <div class="step-title">${esc(shown.text)}</div>
         ${shown.detail ? `<p class="step-detail">${esc(shown.detail)}</p>` : ""}
+        ${tn?.text && tn.minutes <= ui.time - 5 ? `<p class="note">This takes about ${tn.minutes} min, so you'll have time to spare. You can stop when it's done.</p>` : ""}
         ${tn?.text ? `<p class="note">Planned step: ${esc(s.text)}</p>` : ""}
         ${s.then ? `<p class="note">After this, you're back on: ${esc(s.then)}</p>` : ""}
         ${tn?.failed ? `<p class="note">Couldn't adjust it this time. Tap your time or energy again to retry.</p>` : ""}
