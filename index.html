@@ -184,6 +184,35 @@ textarea.field{min-height:84px}
 .rest{text-align:left}
 .rest h2{font-size:22px;margin:0 0 8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Tiimo-like pieces: per-step color + icon, a focus ring, checklists, and a visual timeline */
+.ico-c.big{width:56px;height:56px}.ico-c.big svg{width:28px;height:28px}
+.btn.start{display:flex;align-items:center;justify-content:center;gap:8px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.row3 .btn{padding:14px 4px;font-size:15px}
+.parts{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.parts li{display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,.62);border-radius:14px;padding:12px}
+.pcheck{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--tint-ink,var(--accent));background:#fff;display:grid;place-items:center;padding:0;transition:background-color .15s var(--ease)}
+.pcheck svg{width:14px;height:14px;opacity:0;transition:opacity .15s}
+.parts li.on .pcheck{background:var(--tint-ink,var(--accent))}.parts li.on .pcheck svg{opacity:1}
+.parts li.on .pt{color:var(--muted);text-decoration:line-through}
+.pt{flex:1;font-size:15px;line-height:1.4}.pm{flex:none;font-size:13px;font-weight:500;color:var(--tint-ink,var(--accent));padding-top:2px}
+.s-row{display:flex;align-items:center;gap:12px}.s-row .ico-c{background:var(--tint)}
+.ring{position:relative;width:232px;height:232px;margin:4px auto 16px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .track{fill:none;stroke:rgba(255,255,255,.75);stroke-width:14}
+.ring .bar{fill:none;stroke:var(--tint-ink);stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.ring-in{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:4px;text-align:center}
+.ring-in .ico-c{background:#fff;margin-bottom:4px}
+.ring-in b{font-size:44px;line-height:1;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ring-in span{font-size:14px;color:var(--muted)}
+.timeline{display:grid;margin-top:4px}
+.timeline .prow{position:relative;display:flex;align-items:center;gap:14px;padding:8px 4px 8px 0;border:0}
+.timeline .prow:not(:last-child)::before{content:"";position:absolute;left:23px;top:50%;height:100%;width:2px;background:rgba(31,42,51,.1)}
+.node{position:relative;z-index:1;flex:none;width:48px;height:48px;border-radius:16px;border:0;background:var(--tint);color:var(--tint-ink);display:grid;place-items:center;padding:0}
+.node svg{width:22px;height:22px}.node.on{background:var(--tint-ink)}.node.on svg{width:18px;height:18px}
+.prow.is-next .node{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--tint-ink)}
+.timeline .ptext{display:grid;gap:2px}.ptext small{font-size:13px;color:var(--faint)}
+.timeline .prow.done .ptext small{text-decoration:none}
 </style>
 </head>
 <body>
@@ -243,7 +272,7 @@ function rollForward() {
 }
 
 /* ---------- screen state (not saved) ---------- */
-const ui = { screen: "today", time: null, energy: null, tuned: {}, draft: null, pin: null, stuck: null, move: null, back: null, busy: false, err: "" };
+const ui = { screen: "today", time: null, energy: null, tuned: {}, checks: {}, focus: null, draft: null, pin: null, stuck: null, move: null, back: null, busy: false, err: "" };
 
 /* first open of the day after 2+ days away shows Welcome back instead of Today */
 const away = between(S.lastActive, TODAY());
@@ -326,12 +355,54 @@ const I = {
   cal: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`,
   clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>`,
   tick: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+  play: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.4-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5Z"/></svg>`,
 };
+
+/* Every step gets a color and an icon from what it's about, so you can tell steps apart at a glance.
+   Keyword guess only; order matters (first match wins). */
+const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const KINDS = [
+  ["write", /\b(write|draft|intro|essay|paper|sentence|bio|about me|cover letter|outline|thesis|jot|caption)/i, "#FBE4D5", "#9A4B1E", svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>')],
+  ["read", /\b(read|reread|review|skim|chapter|textbook|study|quiz|flashcard|lecture|notes)/i, "#E6E4F4", "#4E4893", svg('<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>')],
+  ["make", /\b(code|html|css|index|shader|server|git|deploy|bug|site|page|section|layout|figma|frame|style|design|build|folder|file)/i, "#DCE8F5", "#2E5B88", svg('<path d="M9 8l-4 4 4 4"/><path d="M15 8l4 4-4 4"/>')],
+  ["practice", /\b(guitar|chord|piano|song|practice|spanish|language|speak|say|out loud|pronounc|introduce)/i, "#F6DEE6", "#8E3558", svg('<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>')],
+  ["move", /\b(workout|exercise|run|walk|stretch|yoga|gym|bodyweight|bike|swim)/i, "#DDEED8", "#3A6A2D", svg('<path d="M3 12h4l3-7 4 14 3-7h4"/>')],
+  ["home", /\b(clean|closet|clothes|laundry|tidy|dishes|room|fold|hang|chair)/i, "#D8EDEA", "#2C6961", svg('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>')],
+  ["reach", /\b(email|call|message|text|apply|application|ask|send|submit|resume|internship|advisor)/i, "#F7EACB", "#7A5A12", svg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>')],
+];
+const kindOf = (text) => {
+  const k = KINDS.find(([, re]) => re.test(text || ""));
+  const [name, , bg, ink, icon] = k || ["step", null, "#E1EDE6", "#3F7A68", svg('<path d="M7 17L17 7"/><path d="M9 7h8v8"/>')];
+  return { name, bg, ink, icon, style: `--tint:${bg};--tint-ink:${ink}` };
+};
+/* "10 min: do X" lines in a step become a checklist with times. The "Done when" sentence is kept apart. */
+function partsOf(detail) {
+  const lines = String(detail || "").split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const timed = lines.map((l) => l.match(/^(\d+)\s*min:\s*(.+)$/i));
+  if (lines.length > 1 && timed.every(Boolean)) {
+    const items = timed.map((m) => ({ min: +m[1], text: m[2] }));
+    const last = items[items.length - 1], i = last.text.search(/\bDone when\b/i);
+    let done = "";
+    if (i > 0) { done = last.text.slice(i); last.text = last.text.slice(0, i).trim(); }
+    return { items, done };
+  }
+  return null;
+}
+const ico = (k, big) => `<span class="ico-c${big ? " big" : ""}">${k.icon}</span>`;
 
 /* ---------- screens ---------- */
 const chip = (on, a, v, label) => `<button class="chip" aria-pressed="${on}" data-a="${a}" data-v="${v}">${label}</button>`;
 const progress = (n) => `<div class="progress" aria-label="Step ${n} of 3">${[1, 2, 3].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}<span>Step ${n} of 3</span></div>`;
-const meta = (tag) => `<div class="meta"><span class="ico-c">${I.clock}</span>${tag}</div>`;
+const meta = (tag, k = kindOf("")) => `<div class="meta">${ico(k)}${tag}</div>`;
+/* A step's detail: a tickable checklist when it has timed parts, otherwise the plain text. Ticks last for this visit. */
+const detailHTML = (s, ck) => {
+  const p = partsOf(s.detail);
+  if (!p) return s.detail ? `<p class="step-detail">${esc(s.detail)}</p>` : "";
+  const on = ui.checks[ck] || [];
+  return `<ul class="parts">${p.items.map((it, i) => `
+      <li class="${on.includes(i) ? "on" : ""}"><button class="pcheck" data-a="part" data-v="${esc(ck)}" data-i="${i}" aria-pressed="${on.includes(i)}" aria-label="Part ${i + 1} done">${I.tick}</button><span class="pt">${esc(it.text)}</span><span class="pm">${it.min} min</span></li>`).join("")}
+    </ul>${p.done ? `<p class="step-detail">${esc(p.done)}</p>` : ""}`;
+};
 const errBox = () => (ui.err ? `<div class="err" role="alert">${esc(ui.err)}</div>` : "");
 
 const screens = {
@@ -374,8 +445,8 @@ const screens = {
             ${s.own ? `<button class="x" data-a="dropown" data-i="${i}" aria-label="Remove this step">&times;</button>` : ""}
             ${s.pick === "edit"
               ? `<textarea class="field" data-step="${i}" rows="2" aria-label="Edit step">${esc(s.text)}</textarea>`
-              : `<div class="s-text" style="font-size:17px;font-weight:500">${esc(s.text) || "<span style='color:var(--muted)'>Your step</span>"}</div>
-                 ${s.by === "ai" ? `<div class="note">About ${s.minutes} min</div>` : ""}`}
+              : `<div class="s-row" style="${kindOf(s.text).style}">${ico(kindOf(s.text))}<div><div class="s-text" style="font-size:17px;font-weight:500">${esc(s.text) || "<span style='color:var(--muted)'>Your step</span>"}</div>
+                 ${s.by === "ai" ? `<div class="note" style="margin-top:2px">About ${s.minutes} min</div>` : ""}</div></div>`}
             <div class="seg" role="group" aria-label="Keep, edit, or skip">
               ${["keep", "edit", "skip"].map((p) => `<button class="chip" aria-pressed="${s.pick === p}" data-a="pick" data-i="${i}" data-v="${p}">${p[0].toUpperCase() + p.slice(1)}</button>`).join("")}
             </div>
@@ -451,12 +522,12 @@ const screens = {
     }
 
     const s = p.step, tn = ui.time ? ui.tuned[tuneKey(s)] : null, shown = tn?.text ? { ...s, ...tn, id: s.id, day: s.day } : s;
-    const now = `${timeLabel(ui.time)} &middot; ${ui.energy} energy`;
+    const now = `${timeLabel(ui.time)} &middot; ${ui.energy} energy`, k = kindOf(shown.text);
     const body = tn?.loading
-      ? `${meta(`<span class="tag">Adjusting for ${now}</span>`)}<div class="skel" style="margin:16px 0 12px;width:85%"></div><div class="skel" style="width:60%"></div>`
-      : `${meta(tn?.text ? `<span class="tag">Adjusted for ${now}</span>` : `<span class="tag plain">Planned &middot; about ${s.minutes} min</span>`)}
+      ? `${meta(`<span class="tag">Adjusting for ${now}</span>`, k)}<div class="skel" style="margin:16px 0 12px;width:85%"></div><div class="skel" style="width:60%"></div>`
+      : `${meta(tn?.text ? `<span class="tag">Adjusted for ${now}</span>` : `<span class="tag plain">Planned &middot; about ${s.minutes} min</span>`, k)}
         <div class="step-title">${esc(shown.text)}</div>
-        ${shown.detail ? `<p class="step-detail">${esc(shown.detail)}</p>` : ""}
+        ${detailHTML(shown, shown.id + "|" + shown.text)}
         ${tn?.text && tn.minutes <= ui.time - 5 ? `<p class="note">This takes about ${tn.minutes} min, so you'll have time to spare. You can stop when it's done.</p>` : ""}
         ${tn?.text ? `<p class="note">Planned step: ${esc(s.text)}</p>` : ""}
         ${s.then ? `<p class="note">After this, you're back on: ${esc(s.then)}</p>` : ""}
@@ -464,7 +535,7 @@ const screens = {
         ${!ui.time ? `<p class="note">Pick your time and energy, and this step changes to fit.</p>` : ""}`;
     return `${head}${pickers}
       <div class="label">Your next step</div>
-      <div class="card focus" style="--tint:var(--t-${ui.energy || "okay"});--tint-ink:var(--k-${ui.energy || "okay"})">
+      <div class="card focus" style="${k.style}">
         ${body}
       </div>
       ${errBox()}
@@ -472,11 +543,36 @@ const screens = {
       ${S.checkin.mode === "daily" ? `<p class="note" style="margin-top:4px">Goes on your calendar at ${fmtTime(S.checkin.time)}. Your check-in is this event's reminder, so you only get one if you add the step.</p>` : ""}
       <div class="spacer"></div>
       <div class="actions">
-        <button class="btn" data-a="done" data-v="${s.id}">Done</button>
-        <div class="row2">
+        <button class="btn start" data-a="focus" ${tn?.loading ? "disabled" : ""}>${I.play} Start</button>
+        <div class="row3">
+          <button class="btn ghost" data-a="done" data-v="${s.id}">Done</button>
           <button class="btn ghost" data-a="stuck" data-v="${s.id}">I'm stuck</button>
           <button class="btn ghost" data-a="nottoday" data-v="${s.id}">Not today</button>
         </div>
+      </div>`;
+  },
+
+  /* 4b · Focus: the step with a countdown ring and its checklist. Opened from Start on Today. */
+  focus() {
+    const f = ui.focus, s = f.step, k = kindOf(s.text), R = 104, C = 2 * Math.PI * R;
+    const over = f.left <= 0;
+    return `
+      <div class="top"><button class="back" data-a="leavefocus">&larr; Today</button><span class="date">${esc(goal().title)}</span></div>
+      <div class="ring" style="${k.style}">
+        <svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="${R}" class="track"/><circle id="ringbar" cx="120" cy="120" r="${R}" class="bar" style="stroke-dasharray:${C};stroke-dashoffset:${C * (1 - f.left / f.total)}"/></svg>
+        <div class="ring-in">${ico(k, true)}<b id="ftime">${over ? "0:00" : clockOf(f.left)}</b><span>${over ? "Time's up" : f.running ? `of ${Math.round(f.total / 60)} min` : "Paused"}</span></div>
+      </div>
+      <div class="step-title" style="text-align:center">${esc(s.text)}</div>
+      ${over ? `<p class="note" style="text-align:center">Nice work. Tap Done if it's finished, or add a few minutes.</p>` : ""}
+      <div class="focus-detail" style="${k.style}">${detailHTML(s, s.id + "|" + s.text)}</div>
+      <div class="spacer"></div>
+      <div class="actions">
+        <button class="btn" data-a="done" data-v="${s.id}">Done</button>
+        <div class="row2">
+          ${over ? "" : `<button class="btn ghost" data-a="pause">${f.running ? "Pause" : "Resume"}</button>`}
+          <button class="btn ghost" data-a="plus5" ${over ? 'style="grid-column:1/-1"' : ""}>+5 min</button>
+        </div>
+        <button class="btn text" data-a="stuck" data-v="${s.id}">I'm stuck</button>
       </div>`;
   },
 
@@ -491,8 +587,8 @@ const screens = {
       <textarea class="field" data-f="stucknote" rows="3" placeholder="e.g. I don't know what to say about myself that isn't boring" aria-label="Where you got stuck">${esc(st.note)}</textarea>
       ${st.suggestion ? `
         <div class="label">Smaller version <span class="tag">Suggestion</span></div>
-        <div class="card focus" style="--tint:var(--t-low);--tint-ink:var(--k-low)">
-          ${meta(`<span class="tag plain">About ${st.suggestion.minutes} min</span>`)}
+        <div class="card focus" style="${kindOf(st.suggestion.text).style}">
+          ${meta(`<span class="tag plain">About ${st.suggestion.minutes} min</span>`, kindOf(st.suggestion.text))}
           <div class="step-title">${esc(st.suggestion.text)}</div>
           ${st.suggestion.detail ? `<p class="step-detail">${esc(st.suggestion.detail)}</p>` : ""}
         </div>` : ""}
@@ -540,9 +636,9 @@ const screens = {
         ${note ? `<div class="label">Your note</div><div>"${esc(note)}"</div>` : ""}
       </div>
       <div class="label">Easy way back in <span class="tag">Suggestion</span></div>
-      <div class="card focus" style="--tint:var(--t-low);--tint-ink:var(--k-low)">
-        ${b.step ? `${meta(`<span class="tag plain">About ${b.step.minutes} min</span>`)}<div class="step-title">${esc(b.step.text)}</div>`
-          : b.failed ? `${meta(`<span class="tag plain">Where you were</span>`)}<div class="step-title">${esc(cur.text)}</div><p class="step-detail">Pick up right where you were.</p>`
+      <div class="card focus" style="${kindOf(b.step?.text || cur.text).style}">
+        ${b.step ? `${meta(`<span class="tag plain">About ${b.step.minutes} min</span>`, kindOf(b.step.text))}<div class="step-title">${esc(b.step.text)}</div>`
+          : b.failed ? `${meta(`<span class="tag plain">Where you were</span>`, kindOf(cur.text))}<div class="step-title">${esc(cur.text)}</div><p class="step-detail">Pick up right where you were.</p>`
           : `<div class="skel" style="width:85%"></div><div class="skel" style="width:60%;margin-top:12px"></div><p class="note">Finding an easy way back in...</p>`}
       </div>
       <div class="spacer"></div>
@@ -564,10 +660,11 @@ const screens = {
           <div class="mini"><button class="link small" data-a="saveedit">Save</button><button class="link small" style="color:var(--muted)" data-a="removestep" data-v="${s.id}">Remove step</button></div>
         </div></div>`;
       const when = s.status === "done" ? "Done" : s === firstOpen ? (s.day <= t ? "Next" : short(s.day)) : s.day <= t ? "Today" : short(s.day);
+      const k = kindOf(s.text);
       return `
-        <div class="prow ${s.status}">
-          <button class="check ${s.status === "done" ? "on" : s === firstOpen ? "next" : ""}" data-a="toggle" data-v="${s.id}" aria-label="${s.status === "done" ? "Mark not done" : "Mark done"}: ${esc(s.text)}">${s.status === "done" ? I.tick : ""}</button>
-          <button class="ptext" data-a="edit" data-v="${s.id}" aria-label="Edit: ${esc(s.text)}">${esc(s.text)}</button>
+        <div class="prow ${s.status} ${s === firstOpen ? "is-next" : ""}" style="${k.style}">
+          <button class="node ${s.status === "done" ? "on" : ""}" data-a="toggle" data-v="${s.id}" aria-label="${s.status === "done" ? "Mark not done" : "Mark done"}: ${esc(s.text)}">${s.status === "done" ? I.tick : k.icon}</button>
+          <button class="ptext" data-a="edit" data-v="${s.id}" aria-label="Edit: ${esc(s.text)}"><span>${esc(s.text)}</span><small>${s.minutes} min</small></button>
           <span class="pwhen ${when === "Next" ? "next" : ""}">${when}</span>
         </div>`;
     };
@@ -578,7 +675,7 @@ const screens = {
         <div class="mini" style="display:flex;gap:16px;margin:12px 0 16px"><button class="link small" data-a="savegoal">Save</button></div>`
         : `<h1>${esc(g.title)}</h1>`}
       <p class="sub">When you skip a day, the steps just move. Nothing gets marked late.</p>
-      ${g.steps.length ? `<div class="card plan">${g.steps.map(row).join("")}</div>` : ""}
+      ${g.steps.length ? `<div class="timeline">${g.steps.map(row).join("")}</div>` : ""}
       ${ui.adding ? `
         <div class="card" style="margin-top:12px"><textarea class="field" data-f="newstep" rows="2" placeholder="Your step" aria-label="New step"></textarea>
         <div class="mini" style="display:flex;gap:16px;margin-top:12px"><button class="link small" data-a="savenew">Add</button><button class="link small" style="color:var(--muted)" data-a="canceladd">Cancel</button></div></div>`
@@ -624,6 +721,21 @@ const screens = {
   },
 };
 
+/* ---------- focus timer ---------- */
+const clockOf = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+function pauseFocus() {
+  const f = ui.focus; if (!f || !f.running) return;
+  f.left = Math.max(0, Math.ceil((f.endAt - Date.now()) / 1000)); f.running = false;
+}
+setInterval(() => {
+  const f = ui.focus; if (ui.screen !== "focus" || !f?.running) return;
+  f.left = Math.max(0, Math.ceil((f.endAt - Date.now()) / 1000));
+  if (f.left === 0) { f.running = false; return render(true); }
+  const t = $("#ftime"), bar = $("#ringbar");
+  if (t) t.textContent = clockOf(f.left);
+  if (bar) bar.style.strokeDashoffset = 2 * Math.PI * 104 * (1 - f.left / f.total);
+}, 1000);
+
 function fmtTime(t) {
   const [h, m] = t.split(":").map(Number);
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
@@ -637,6 +749,8 @@ function render(keepScroll) {
   const active = document.activeElement?.dataset?.f;
   app.innerHTML = screens[ui.screen]();
   if (keepScroll) { app.scrollTop = y; app.style.animation = "none"; } else { app.style.animation = ""; void app.offsetWidth; app.scrollTop = 0; }
+  // Focus fills the whole screen with the step's color.
+  if (ui.screen === "focus") $("#device").style.setProperty("--bg", kindOf(ui.focus.step.text).bg); else $("#device").style.removeProperty("--bg");
   const tab = ui.screen === "welcome" ? "today" : ui.screen;
   $("#tabs").hidden = !TABBED.includes(ui.screen);
   $("#tabs").innerHTML = ["today", "plan", "settings"].map((t) =>
@@ -734,11 +848,32 @@ document.addEventListener("click", (e) => {
     case "energy": ui.energy = v; ui.time ||= [15, 30, 60].includes(g.daily) ? g.daily : 30; return tune();
     case "done": {
       snap(); const s = byId(v);
-      if (s.warmup) { s.warmup = null; ui.pin = s.id; save(); toast("Done. You're back in.", true); return render(true); }
+      const fromFocus = ui.screen === "focus"; ui.focus = null;
+      if (s.warmup) { s.warmup = null; ui.pin = s.id; save(); toast("Done. You're back in.", true); return fromFocus ? go("today") : render(true); }
       s.status = "done"; s.doneOn = t; s.note = ""; ui.pin = null; save();
-      toast("Done. That counts.", true); return render(true);
+      toast("Done. That counts.", true); return fromFocus ? go("today") : render(true);
     }
-    case "stuck": { const s = byId(v); ui.stuck = { id: v, note: s.note || "", suggestion: null }; return go("stuck"); }
+    case "focus": {
+      const p = pick(); if (!p) return;
+      const tn = ui.time ? ui.tuned[tuneKey(p.step)] : null, shown = tn?.text ? { ...p.step, ...tn, id: p.step.id } : p.step;
+      const f = ui.focus;
+      if (!(f && f.id === shown.id && f.step.text === shown.text)) ui.focus = { id: shown.id, step: shown, total: shown.minutes * 60, left: shown.minutes * 60, running: false };
+      if (!ui.focus.running && ui.focus.left > 0) { ui.focus.running = true; ui.focus.endAt = Date.now() + ui.focus.left * 1000; }
+      return go("focus");
+    }
+    case "leavefocus": pauseFocus(); return go("today");
+    case "pause": {
+      const f = ui.focus;
+      if (f.running) pauseFocus(); else { f.running = true; f.endAt = Date.now() + f.left * 1000; }
+      return render(true);
+    }
+    case "plus5": { const f = ui.focus; pauseFocus(); f.left += 300; f.total = Math.max(f.total, f.left); f.running = true; f.endAt = Date.now() + f.left * 1000; return render(true); }
+    case "part": {
+      const on = (ui.checks[v] ||= []), i = +el.dataset.i;
+      on.includes(i) ? on.splice(on.indexOf(i), 1) : on.push(i);
+      return render(true);
+    }
+    case "stuck": { pauseFocus(); const s = byId(v); ui.stuck = { id: v, note: s.note || "", suggestion: null }; return go("stuck"); }
     case "smaller": return smaller(v === "again");
     case "trysmaller": {
       snap(); const s = byId(ui.stuck.id); s.note = ui.stuck.note.trim(); swapIn(s, ui.stuck.suggestion); ui.pin = s.id; save();
