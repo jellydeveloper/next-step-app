@@ -13,7 +13,7 @@
   --sage:#3F7A68; --sage-dark:#336555; --sage-soft:#E4EDE8;
   --paper:#F7F5F0; --card:#FFFFFF; --line:#E5E0D6;
   --ink:#2E3A45; --muted:#66707A; --amber:#F6E9CC; --amber-ink:#7A5A12;
-  --r:22px; --pill:999px;
+  --r:16px; --rc:12px; --pill:999px;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -33,11 +33,11 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-h1{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.01em;margin:0 0 8px}
+h1{font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
 .sub{color:var(--muted);margin:0 0 20px}
-.label{font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+.label{font:500 14px/1.2 "Public Sans",sans-serif;color:var(--muted);margin:24px 0 8px;display:flex;align-items:center;gap:8px}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;min-height:24px}
-.goalname{display:flex;align-items:center;gap:8px;font-weight:600}
+.goalname{display:flex;align-items:center;gap:8px;font-weight:500}
 .goalname::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--sage)}
 .date{color:var(--muted);font-size:15px}
 .back{background:none;border:0;padding:0;color:var(--muted);font-size:16px}
@@ -46,29 +46,28 @@ h1{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.01em;margin:
 .progress i.on{background:var(--sage)}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1.5px solid var(--line);background:var(--card);border-radius:var(--pill);padding:9px 18px;font-size:16px;transition:background .15s,border-color .15s}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:var(--pill);padding:8px 16px;font-size:16px;transition:background .15s,border-color .15s}
 .chip[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
 
-.field{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:14px 16px;resize:none;outline:none}
+.field{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:var(--rc);padding:12px 16px;resize:none;outline:none}
 .field:focus{border-color:var(--sage)}
 textarea.field{min-height:84px}
 
-.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:20px}
 .card.focus{border:2px solid var(--sage)}
 .card.soft{background:var(--sage-soft);border-color:transparent}
-.step-title{font-size:21px;line-height:1.3;font-weight:600;margin:10px 0 6px}
+.step-title{font-size:22px;line-height:1.3;font-weight:600;margin:12px 0 8px}
 .step-detail{color:var(--muted);margin:0;white-space:pre-line}
-.tag{display:inline-flex;align-items:center;gap:6px;background:var(--amber);color:var(--amber-ink);border-radius:var(--pill);padding:4px 12px;font:500 14px/1.4 "Public Sans",sans-serif;letter-spacing:0;text-transform:none}
-.tag::before{content:"\2726"}
-.tag.plain{background:var(--sage-soft);color:var(--sage-dark)}
-.tag.plain::before{content:none}
+/* AI mark: an amber marker underline, like a pencil note on paper. Plain tags are just muted text. */
+.tag{display:inline;color:var(--amber-ink);font:500 14px/1.4 "Public Sans",sans-serif;text-decoration:underline 3px #E3BE6A;text-underline-offset:2px;text-decoration-skip-ink:none}
+.tag.plain{color:var(--muted);text-decoration:none}
 
 .link{background:none;border:0;padding:0;color:var(--sage);font-weight:500;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 .link.small{font-size:15px}
 .spacer{flex:1;min-height:20px}
 .actions{display:grid;gap:10px;margin-top:16px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{border:0;border-radius:20px;padding:16px;font-size:17px;font-weight:600;background:var(--sage);color:#fff;transition:background .15s,opacity .15s}
+.btn{border:0;border-radius:var(--rc);padding:16px;font-size:17px;font-weight:500;background:var(--sage);color:#fff;transition:background .15s,opacity .15s}
 .btn:hover{background:var(--sage-dark)}
 .btn:disabled{opacity:.45;cursor:default}
 .btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-weight:500}
@@ -83,16 +82,16 @@ textarea.field{min-height:84px}
 .card.own{position:relative;padding-top:44px}
 .x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:24px;line-height:1;display:grid;place-items:center}
 .x:hover{background:var(--paper);color:var(--ink)}
-.seg .chip{padding:7px 16px}
+.seg .chip{padding:8px 16px}
 .skipped .s-text{color:var(--muted);text-decoration:line-through}
-.note{font-size:14px;color:var(--muted);margin-top:8px}
-.err{background:#FBF3E4;border-radius:16px;padding:12px 14px;color:var(--amber-ink);font-size:15px;margin-top:14px}
+.note{font-size:14px;color:var(--muted);margin-top:8px;margin-bottom:0}
+.err{background:#FBF3E4;border-radius:var(--rc);padding:12px 16px;color:var(--amber-ink);font-size:15px;margin-top:14px}
 .skel{height:14px;border-radius:7px;background:linear-gradient(90deg,#EEEAE2 25%,#F6F3EE 50%,#EEEAE2 75%);background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
 
 /* plan list */
-.plan{padding:4px 18px}
-.prow{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid #F0ECE4}
+.plan{padding:4px 20px}
+.prow{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid #F0ECE4}
 .prow:last-child{border-bottom:0}
 .check{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;padding:0;margin-top:1px}
 .check.next{border-color:var(--sage)}
@@ -105,11 +104,11 @@ textarea.field{min-height:84px}
 .edit-row .mini{display:flex;gap:14px}
 
 /* option rows (Not today) */
-.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:16px 20px}
 .opt[aria-pressed="true"]{background:var(--sage-soft);border:2px solid var(--sage)}
 .radio{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);margin-top:2px;background:#fff}
 .opt[aria-pressed="true"] .radio{border:7px solid var(--sage)}
-.opt strong{display:block;font-weight:600;font-size:17px}
+.opt strong{display:block;font-weight:500;font-size:17px}
 .opt span{color:var(--muted);font-size:15px}
 
 /* settings */
@@ -117,7 +116,7 @@ textarea.field{min-height:84px}
 .set p{margin:0;color:var(--muted);font-size:15px}
 .why{margin:0;padding:0;list-style:none;display:grid;gap:12px}
 .why li{display:grid;gap:2px}
-.why b{font-weight:600}
+.why b{font-weight:500}
 .why span{color:var(--muted);font-size:15px}
 .testbox{border:1.5px dashed var(--line);border-radius:var(--r);padding:16px;display:grid;gap:10px;margin-top:8px}
 
@@ -125,12 +124,12 @@ textarea.field{min-height:84px}
 .tabs{display:flex;border-top:1px solid var(--line);background:var(--paper);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
 .tab{flex:1;background:none;border:0;display:grid;justify-items:center;gap:3px;color:var(--muted);font-size:13px;padding:4px}
 .tab svg{width:24px;height:24px}
-.tab[aria-current="page"]{color:var(--sage);font-weight:600}
+.tab[aria-current="page"]{color:var(--sage);font-weight:500}
 
 /* toast + notification */
-.toast{position:absolute;left:16px;right:16px;bottom:92px;background:var(--ink);color:#fff;border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;animation:in .2s ease-out;z-index:5}
-.toast button{background:none;border:0;color:#BFE0D3;font-weight:600;padding:0}
-.notif{position:absolute;left:10px;right:10px;top:10px;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:22px;padding:12px 14px;display:flex;gap:12px;text-align:left;box-shadow:0 12px 30px -12px rgba(46,58,69,.4);animation:drop .3s ease-out;z-index:6;width:calc(100% - 20px)}
+.toast{position:absolute;left:16px;right:16px;bottom:92px;background:var(--ink);color:#fff;border-radius:var(--rc);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;animation:in .2s ease-out;z-index:5}
+.toast button{background:none;border:0;color:#BFE0D3;font-weight:500;padding:0}
+.notif{position:absolute;left:12px;right:12px;top:12px;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;gap:12px;text-align:left;box-shadow:0 12px 30px -12px rgba(46,58,69,.4);animation:drop .3s ease-out;z-index:6;width:calc(100% - 24px)}
 @keyframes drop{from{transform:translateY(-120%)}to{transform:none}}
 .notif .ico{flex:none;width:38px;height:38px;border-radius:10px;background:var(--sage);display:grid;place-items:center}
 .notif small{color:var(--muted)}
@@ -306,7 +305,7 @@ const screens = {
       <div class="top">${d.more ? `<button class="back" data-a="go" data-v="plan">&larr; Back</button>` : progress(2)}</div>
       <h1>${d.more ? "A few more. You decide." : "Here's a start. You decide."}</h1>
       <div><span class="tag">Suggested by AI</span></div>
-      <p class="sub" style="margin-top:10px">Keep, change, or skip each step. Nothing is final.</p>
+      <p class="sub" style="margin-top:12px">Keep, change, or skip each step. Nothing is final.</p>
       <div class="list">
         ${d.steps.map((s, i) => `
           <div class="card ${s.pick === "skip" ? "skipped" : ""} ${s.own ? "own" : ""}">
@@ -378,8 +377,8 @@ const screens = {
         <div class="label">Your next step</div>
         <div class="card soft">
           ${later
-            ? `<div style="font-weight:600;font-size:18px">${doneToday ? "Nice. Nothing else for today." : "Nothing planned for today."}</div><p class="step-detail" style="margin-top:6px">Next up on ${nice(later.day)}: ${esc(later.text)}</p>`
-            : `<div style="font-weight:600;font-size:18px">Every step in this plan is done.</div><p class="step-detail" style="margin-top:6px">Want a few more? The AI can suggest what comes next, and you pick.</p>`}
+            ? `<div style="font-weight:500;font-size:18px">${doneToday ? "Nice. Nothing else for today." : "Nothing planned for today."}</div><p class="step-detail" style="margin-top:8px">Next up on ${nice(later.day)}: ${esc(later.text)}</p>`
+            : `<div style="font-weight:500;font-size:18px">Every step in this plan is done.</div><p class="step-detail" style="margin-top:8px">Want a few more? The AI can suggest what comes next, and you pick.</p>`}
         </div>
         ${errBox()}
         <div class="spacer"></div>
@@ -392,7 +391,7 @@ const screens = {
     const s = p.step, tn = ui.time ? ui.tuned[tuneKey(s)] : null, shown = tn?.text ? { ...s, ...tn, id: s.id, day: s.day } : s;
     const now = `${timeLabel(ui.time)} &middot; ${ui.energy} energy`;
     const body = tn?.loading
-      ? `<span class="tag">Adjusting for ${now}</span><div class="skel" style="margin:16px 0 10px;width:85%"></div><div class="skel" style="width:60%"></div>`
+      ? `<span class="tag">Adjusting for ${now}</span><div class="skel" style="margin:16px 0 12px;width:85%"></div><div class="skel" style="width:60%"></div>`
       : `${tn?.text ? `<span class="tag">Adjusted for ${now}</span>` : `<span class="tag plain">Planned &middot; about ${s.minutes} min</span>`}
         <div class="step-title">${esc(shown.text)}</div>
         ${shown.detail ? `<p class="step-detail">${esc(shown.detail)}</p>` : ""}
@@ -406,7 +405,7 @@ const screens = {
         ${body}
       </div>
       ${errBox()}
-      <p style="margin:14px 0 0"><a class="link" href="${esc(calendarLink(shown))}" target="_blank" rel="noopener">${I.cal} Add to Google Calendar</a></p>
+      <p style="margin:16px 0 0"><a class="link" href="${esc(calendarLink(shown))}" target="_blank" rel="noopener">${I.cal} Add to Google Calendar</a></p>
       ${S.checkin.mode === "daily" ? `<p class="note" style="margin-top:4px">Goes on your calendar at ${fmtTime(S.checkin.time)}. Your check-in is this event's reminder, so you only get one if you add the step.</p>` : ""}
       <div class="spacer"></div>
       <div class="actions">
@@ -425,7 +424,7 @@ const screens = {
       <div class="top"><button class="back" data-a="go" data-v="today">&larr; Back</button></div>
       <h1>Where did you get stuck?</h1>
       <p class="sub">A few words is fine. It gets saved for next time.</p>
-      <p class="note" style="margin:-8px 0 10px">On: ${esc(s.text)}</p>
+      <p class="note" style="margin:-8px 0 12px">On: ${esc(s.text)}</p>
       <textarea class="field" data-f="stucknote" rows="3" placeholder="e.g. I don't know what to say about myself that isn't boring" aria-label="Where you got stuck">${esc(st.note)}</textarea>
       ${st.suggestion ? `
         <div class="label">Smaller version <span class="tag">Suggestion</span></div>
@@ -473,14 +472,14 @@ const screens = {
       <p class="sub">Here's where you left off on ${parse(b.since).toLocaleDateString("en-US", { weekday: "long" })}. No catching up needed.</p>
       <div class="card soft">
         <div class="label" style="margin-top:0">You were on</div>
-        <div style="font-weight:600;font-size:17px">${esc(cur.text)}</div>
+        <div style="font-weight:500;font-size:17px">${esc(cur.text)}</div>
         ${note ? `<div class="label">Your note</div><div>"${esc(note)}"</div>` : ""}
       </div>
       <div class="label">Easy way back in <span class="tag">Suggestion</span></div>
       <div class="card focus">
         ${b.step ? `<div class="step-title" style="margin-top:0">${esc(b.step.text)}</div><p class="step-detail">About ${b.step.minutes} min</p>`
           : b.failed ? `<div class="step-title" style="margin-top:0">${esc(cur.text)}</div><p class="step-detail">Pick up right where you were.</p>`
-          : `<div class="skel" style="width:85%"></div><div class="skel" style="width:60%;margin-top:10px"></div><p class="note">Finding an easy way back in...</p>`}
+          : `<div class="skel" style="width:85%"></div><div class="skel" style="width:60%;margin-top:12px"></div><p class="note">Finding an easy way back in...</p>`}
       </div>
       <div class="spacer"></div>
       <div class="actions">
@@ -512,23 +511,23 @@ const screens = {
       <div class="top"><span class="label" style="margin:0">Focus goal</span><button class="link" data-a="editgoal">Edit</button></div>
       ${ui.editGoal ? `
         <input class="field" data-f="goaltitle" value="${esc(g.title)}" aria-label="Goal name">
-        <div class="mini" style="display:flex;gap:14px;margin:10px 0 16px"><button class="link small" data-a="savegoal">Save</button></div>`
+        <div class="mini" style="display:flex;gap:16px;margin:12px 0 16px"><button class="link small" data-a="savegoal">Save</button></div>`
         : `<h1>${esc(g.title)}</h1>`}
       <p class="sub">When you skip a day, the steps just move. Nothing gets marked late.</p>
       ${g.steps.length ? `<div class="card plan">${g.steps.map(row).join("")}</div>` : ""}
       ${ui.adding ? `
         <div class="card" style="margin-top:12px"><textarea class="field" data-f="newstep" rows="2" placeholder="Your step" aria-label="New step"></textarea>
-        <div class="mini" style="display:flex;gap:14px;margin-top:10px"><button class="link small" data-a="savenew">Add</button><button class="link small" style="color:var(--muted)" data-a="canceladd">Cancel</button></div></div>`
+        <div class="mini" style="display:flex;gap:16px;margin-top:12px"><button class="link small" data-a="savenew">Add</button><button class="link small" style="color:var(--muted)" data-a="canceladd">Cancel</button></div></div>`
         : `<div class="actions"><button class="btn soft" data-a="adding">+ Add a step</button></div>`}
-      <p style="margin:14px 0 0"><button class="link small ${ui.busy ? "loading" : ""}" data-a="more">&#10022; ${ui.busy ? "Thinking..." : "Suggest more steps"}</button></p>
+      <p style="margin:16px 0 0"><button class="link small ${ui.busy ? "loading" : ""}" data-a="more">${ui.busy ? "Thinking..." : "Suggest more steps"}</button></p>
       ${errBox()}
       <div class="label">Paused goals</div>
       ${paused.length ? `<div class="list">${paused.map((p) => `
         <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-          <div><div style="font-weight:600;font-size:17px">${esc(p.title)}</div><div class="note" style="margin:2px 0 0">Paused &middot; pick it up anytime</div></div>
+          <div><div style="font-weight:500;font-size:17px">${esc(p.title)}</div><div class="note" style="margin:2px 0 0">Paused &middot; pick it up anytime</div></div>
           <button class="link" data-a="switch" data-v="${p.id}">Switch</button>
         </div>`).join("")}</div>` : `<p class="note" style="margin:0">None. Other goals wait here so Today only shows one thing.</p>`}
-      <p style="margin:14px 0 8px"><button class="link" data-a="newgoal">+ Add another goal</button></p>`;
+      <p style="margin:16px 0 8px"><button class="link" data-a="newgoal">+ Add another goal</button></p>`;
   },
 
   /* Settings + test tools */
