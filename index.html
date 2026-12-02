@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5F4F1">
 <title>Next Step</title>
+<meta name="description" content="One small step toward your goal, sized to the time and energy you have right now.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Next Step">
 <style>
 /* Look: an iOS planner (Structured/Tiimo-like patterns). Quiet neutral chrome; the one rich moment is
    today's step card, tinted by the energy you picked. Brand accent stays sage. */
@@ -27,14 +34,35 @@ button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-/* phone-sized frame on a laptop, full screen on a phone */
-.device{position:relative;width:100%;max-width:400px;height:100dvh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
-@media (min-width:520px) and (min-height:700px){
-  body{display:grid;place-items:center;padding:24px}
-  .device{height:min(860px,calc(100dvh - 48px));border-radius:44px;border:1px solid #D8D5CE;box-shadow:0 30px 60px -30px rgba(31,42,51,.3)}
+/* On a phone the app is full screen. On a laptop it sits in an iPhone 17 Pro sized frame
+   (402 x 874 points), scaled down by JS if the window is short. */
+.phone{display:contents}
+.statusbar,.hw{display:none}
+.device{position:relative;width:100%;max-width:440px;height:100dvh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.screen{flex:1;overflow-y:auto;padding:calc(24px + env(safe-area-inset-top)) 20px 24px;display:flex;flex-direction:column;animation:in .2s var(--ease)}
+@media (min-width:600px) and (min-height:600px){
+  body{display:grid;place-items:center;height:100vh;overflow:hidden;background:#E9E7E2}
+  .phone{display:block;position:relative;flex:none;width:424px;height:896px;padding:11px;border-radius:66px;background:#2C2C2F;
+    box-shadow:inset 0 0 0 1.5px #5A5A5F,inset 0 0 0 6px #1B1B1D,0 50px 90px -40px rgba(31,42,51,.45),0 2px 8px rgba(31,42,51,.12);
+    transform:scale(var(--s,1))}
+  .hw{display:block;position:absolute;width:3px;border-radius:2px;background:#3B3B3F}
+  .hw.action{left:-3px;top:184px;height:32px}
+  .hw.vol{left:-3px;top:244px;height:60px;box-shadow:0 76px 0 #3B3B3F}
+  .hw.power{right:-3px;top:262px;height:96px}
+  .hw.cam{right:-3px;top:470px;height:52px}
+  .device{width:402px;height:874px;max-width:none;border-radius:55px}
+  .statusbar{display:flex;flex:none;position:relative;height:54px;align-items:center;justify-content:space-between;padding:4px 30px 0 44px;font-size:17px;font-weight:600;letter-spacing:-.01em}
+  .island{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000}
+  .sb-icons{display:flex;align-items:center;gap:6px}
+  .screen{padding-top:12px;scrollbar-width:none}
+  .screen::-webkit-scrollbar{display:none}
+  .notif{top:58px}
 }
-.screen{flex:1;overflow-y:auto;padding:24px 20px 24px;display:flex;flex-direction:column;animation:in .24s var(--ease)}
-@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}}
+.card.focus .step-title,.card.focus .step-detail{animation:fade .25s var(--ease)}
+/* The bottom buttons stay in reach on long screens (not on Plan and Settings, which scroll as lists). */
+.screen:not([data-screen="plan"]):not([data-screen="settings"]) > .actions{position:sticky;bottom:-24px;margin-bottom:-24px;padding:12px 0 24px;background:var(--bg);z-index:2}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 h1{font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.02em;margin:0 0 8px}
@@ -56,7 +84,13 @@ h1{font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.02em;margin:
 .chip[aria-pressed="true"]{background:var(--accent-soft);border-color:transparent;color:var(--accent-dark)}
 .chips[role="group"],.seg{display:flex;flex-wrap:nowrap;gap:2px;background:var(--fill);border-radius:12px;padding:4px}
 .chips[role="group"] .chip,.seg .chip{flex:1;border:0;background:transparent;border-radius:8px;padding:8px 4px;color:var(--muted)}
-.chips[role="group"] .chip[aria-pressed="true"],.seg .chip[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(31,42,51,.12),0 0 0 .5px rgba(31,42,51,.04)}
+.chips[role="group"] .chip[aria-pressed="true"],.seg .chip[aria-pressed="true"]{color:var(--ink)}
+/* the white thumb is one shape that slides to the picked option (render() sets --n, --i, --from) */
+.chips[role="group"],.seg{position:relative;isolation:isolate}
+.chips[role="group"]::before,.seg::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 8px - (var(--n,3) - 1) * 2px) / var(--n,3));border-radius:8px;background:var(--card);box-shadow:0 1px 3px rgba(31,42,51,.12),0 0 0 .5px rgba(31,42,51,.04);transform:translateX(calc(var(--i,0) * (100% + 2px)));opacity:0}
+.chips[role="group"].has-pick::before,.seg.has-pick::before{opacity:1}
+.slide::before{animation:seg .26s var(--ease)}
+@keyframes seg{from{transform:translateX(calc(var(--from,0) * (100% + 2px)))}}
 
 .field{width:100%;border:1px solid var(--line);background:var(--card);border-radius:var(--rc);padding:12px 16px;resize:none;outline:none}
 .field:focus{border-color:var(--accent)}
@@ -153,10 +187,22 @@ textarea.field{min-height:84px}
 </style>
 </head>
 <body>
-<div class="device" id="device">
-  <main id="app" class="screen"></main>
-  <nav id="tabs" class="tabs" aria-label="Main"></nav>
-  <div id="toast" aria-live="polite"></div>
+<div class="phone" id="phone">
+  <i class="hw action"></i><i class="hw vol"></i><i class="hw power"></i><i class="hw cam"></i>
+  <div class="device" id="device">
+    <div class="statusbar" aria-hidden="true">
+      <span id="clock">9:41</span>
+      <span class="island"></span>
+      <span class="sb-icons">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.3c2.4 0 4.6.9 6.2 2.5l1.2-1.2A10.4 10.4 0 0 0 8 .6 10.4 10.4 0 0 0 .6 3.6l1.2 1.2A8.7 8.7 0 0 1 8 2.3Zm0 3.4c1.5 0 2.8.6 3.8 1.5l1.2-1.2A7 7 0 0 0 8 4 7 7 0 0 0 3 6l1.2 1.2c1-1 2.3-1.5 3.8-1.5Zm0 3.4c.6 0 1.1.2 1.5.6L8 11.2 6.5 9.7c.4-.4.9-.6 1.5-.6Z"/></svg>
+        <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill="currentColor" opacity=".4"/></svg>
+      </span>
+    </div>
+    <main id="app" class="screen"></main>
+    <nav id="tabs" class="tabs" aria-label="Main"></nav>
+    <div id="toast" aria-live="polite"></div>
+  </div>
 </div>
 
 <script>
@@ -585,6 +631,7 @@ function fmtTime(t) {
 
 /* ---------- render ---------- */
 const TABBED = ["today", "plan", "settings", "welcome"];
+const segPrev = {};
 function render(keepScroll) {
   const app = $("#app"), y = app.scrollTop;
   const active = document.activeElement?.dataset?.f;
@@ -596,6 +643,13 @@ function render(keepScroll) {
     `<button class="tab" data-a="go" data-v="${t}" ${tab === t ? 'aria-current="page"' : ""}>${I[t]}<span>${t[0].toUpperCase() + t.slice(1)}</span></button>`).join("");
   if (active) { const el = app.querySelector(`[data-f="${active}"]`); if (el) { el.focus(); if (el.setSelectionRange && el.type !== "time" && el.type !== "date") el.setSelectionRange(el.value.length, el.value.length); } }
   const auto = app.querySelector("[data-autofocus]"); auto?.focus();
+  app.dataset.screen = ui.screen;
+  app.querySelectorAll('.chips[role="group"], .seg').forEach((g, gi) => {
+    const opts = [...g.querySelectorAll(".chip")], i = opts.findIndex((c) => c.getAttribute("aria-pressed") === "true");
+    const k = ui.screen + gi, from = segPrev[k]; segPrev[k] = i;
+    g.style.setProperty("--n", opts.length); g.style.setProperty("--i", Math.max(i, 0)); g.classList.toggle("has-pick", i >= 0);
+    if (from >= 0 && i >= 0 && from !== i) { g.style.setProperty("--from", from); g.classList.add("slide"); }
+  });
   // Whatever step Today lands on (after Done, Do it now, Try this instead, Start this), fit it to the time and energy picked.
   if (ui.screen === "today" && ui.time && S.stoppedOn !== TODAY()) { const p = goal() && pick(); if (p && !ui.tuned[tuneKey(p.step)]) tune(); }
 }
@@ -764,6 +818,11 @@ function notify() {
   $("#device").appendChild(n);
   setTimeout(() => n.remove(), 7000);
 }
+
+/* Laptop frame: real time in the status bar, and shrink the phone to fit short windows. */
+const tickClock = () => { const d = new Date(); $("#clock").textContent = `${((d.getHours() + 11) % 12) + 1}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const fit = () => document.documentElement.style.setProperty("--s", Math.min(1, (innerHeight - 40) / 896, (innerWidth - 40) / 424));
+tickClock(); setInterval(tickClock, 15000); fit(); addEventListener("resize", fit);
 
 render();
 </script>
