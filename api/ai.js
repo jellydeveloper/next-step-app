@@ -74,7 +74,7 @@ It should take about ${Math.min(10, mins)} minutes or less and work on low energ
     case "adapt": {
       const en = ["low", "okay", "good"].includes(b.energy) ? b.energy : "okay";
       const energy = {
-        low: "LOW. Keep the exact same task, just a smaller and easier slice of it: fewer items, the most familiar part, or a rough first pass. No blank-page writing, no hard choices. Don't swap in a different task, and don't turn it into organizing, sorting, collecting, or prep.",
+        low: "LOW. Keep the exact same task at an easier level: a gentler pace, the most familiar part first, a rough pass instead of a polished one. Low energy changes how hard it is, not how long. No blank-page writing, no hard choices. Don't swap in a different task, and don't turn it into organizing, sorting, collecting, or prep.",
         okay: "OKAY. Normal work on the step.",
         good: "GOOD. Point them at the hardest, most valuable part of the step: writing or making something new, deciding, recalling from memory, practice problems.",
       }[en];
@@ -87,8 +87,8 @@ ${b.detail ? `Its detail: ${clip(b.detail, 200)}` : ""}
 Right now they have ${mins === 60 ? "about 1 hour" : `about ${mins} minutes`}. Their energy is ${energy}
 Rewrite today's step for right now. Stay on the same piece of work; don't pull in the next step of their plan.
 
-Energy changes the kind of work. Time changes how much of it.
-Don't pad: if this work honestly takes less than ${mins} minutes, size it to what it takes. Never stretch it to fill the time.
+Energy changes how hard the work is. Time changes how much of it.
+If this kind of work can grow (more reps, more pages, more problems, a longer session), size it to use most of the ${mins} minutes. If it's a fixed task that's honestly done sooner (send one email, book one appointment), keep it at its real length and never pad it with filler.
 Only if the work itself takes 25 minutes or more, split it into 2 or 3 short parts: write "detail" as one part per line, each starting with its minutes, like "15 min: read sections 1 and 2"${en === "low" ? ", and include one short break as its own line" : ""}, with "Done when ..." at the end of the last line. Otherwise keep "detail" to one or two sentences, ending with "Done when ...". Don't split a short task into pieces.
 Set "minutes" to the real total and "energy" to "${en}".`,
       };
