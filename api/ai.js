@@ -9,7 +9,10 @@ Write like a friendly, plain-spoken person: short, concrete, everyday words. No 
 Each step is one action the person can start right away and finish in one sitting.
 Start from where they actually are, not from zero.
 Never mention deadlines, being behind, streaks, productivity, or guilt.
+You help them plan what to do next. You never do the work for them: don't solve the problem, write the answer, or teach the subject.
 Rules for every step:
+- Only use details the person gave. Don't assume they have files, notes, colors, or materials they didn't mention.
+- Never turn the work into organizing, sorting, collecting, or prep. The step is always a piece of the real work.
 - One piece of work per step. Don't chain several tasks ("sort, then wash, then fold").
 - "text" is the step itself, written as an instruction, at most 12 words.
 - "detail" starts with the first physical move (open the file, pick up the book) and ends with what counts as done ("Done when ...").
@@ -63,13 +66,15 @@ ${b.note ? `Where they got stuck, in their words: "${clip(b.note)}"` : "They did
 ${b.reason ? `Also: ${clip(b.reason, 120)}` : ""}
 ${b.avoid ? `Don't suggest this again, they wanted a different way: ${clip(b.avoid, 200)}` : ""}
 
-Suggest one smaller version of that step that gets around what they're stuck on.
+Suggest the next thing they can do: one smaller version of that step that gets around what they're stuck on.
+- If what's blocking them is a simple action (run a command, open a file, find a setting), say exactly what to do.
+- If they're stuck on understanding something (a math problem, a concept, why something works), don't solve it, don't give the method or the answer, and don't explain the subject. Point them to where the help is: which part of their notes or textbook to reread, which worked example to look at, or who to ask (office hours, a TA, a classmate). Done is when they've looked or asked, not when it's solved.
 It should take about ${Math.min(10, mins)} minutes or less and work on low energy. It's fine if one sentence or one tiny thing counts as done.`,
       };
     case "adapt": {
       const en = ["low", "okay", "good"].includes(b.energy) ? b.energy : "okay";
       const energy = {
-        low: "LOW. Give them mechanical work that needs no new ideas or decisions: skimming, sorting, copying, listing, tidying, re-reading. No blank-page writing, no hard choices.",
+        low: "LOW. Keep the exact same task, just a smaller and easier slice of it: fewer items, the most familiar part, or a rough first pass. No blank-page writing, no hard choices. Don't swap in a different task, and don't turn it into organizing, sorting, collecting, or prep.",
         okay: "OKAY. Normal work on the step.",
         good: "GOOD. Point them at the hardest, most valuable part of the step: writing or making something new, deciding, recalling from memory, practice problems.",
       }[en];

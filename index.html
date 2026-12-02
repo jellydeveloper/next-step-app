@@ -101,8 +101,6 @@ textarea.field{min-height:84px}
 .prow.done .ptext{color:var(--muted);text-decoration:line-through}
 .pwhen{flex:none;font-size:15px;color:var(--muted);padding-top:2px}
 .pwhen.next{color:var(--sage);font-weight:500}
-.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
-.bar b{display:block;height:100%;background:var(--sage);border-radius:4px;transition:width .3s}
 .edit-row{display:grid;gap:8px;width:100%}
 .edit-row .mini{display:flex;gap:14px}
 
@@ -233,6 +231,7 @@ async function tune() {
   try {
     const out = await ai("adapt", { goal: goal().title, step: p.step.text, detail: p.step.detail, minutes: ui.time, energy: ui.energy });
     const n = cleanStep(out.step); if (!n.text) throw 0;
+    n.minutes = Math.min(n.minutes, ui.time); // never longer than the time they said they have
     ui.tuned[k] = n;
   } catch { ui.tuned[k] = { failed: true }; }
   if (ui.screen === "today") render(true);
@@ -338,7 +337,7 @@ const screens = {
       ${c.mode === "daily" ? `
         <label class="label" for="ci-time">Time</label>
         <input class="field" type="time" id="ci-time" data-f="checkin" value="${c.time}">
-        <p class="note">The check-in is the reminder on the calendar event you add from Today. No extra notifications.</p>` : ""}
+        <p class="note">The app doesn't send its own notifications. Your check-in is the reminder on a calendar event, so it only comes if you tap "Add to Google Calendar" on Today.</p>` : ""}
       <div class="spacer"></div>
       <div class="actions">
         <button class="btn" data-a="finish">Done</button>
@@ -405,7 +404,7 @@ const screens = {
       </div>
       ${errBox()}
       <p style="margin:14px 0 0"><a class="link" href="${esc(calendarLink(shown))}" target="_blank" rel="noopener">${I.cal} Add to Google Calendar</a></p>
-      ${S.checkin.mode === "daily" ? `<p class="note" style="margin-top:4px">Goes on your calendar at ${fmtTime(S.checkin.time)}. That reminder is your check-in.</p>` : ""}
+      ${S.checkin.mode === "daily" ? `<p class="note" style="margin-top:4px">Goes on your calendar at ${fmtTime(S.checkin.time)}. Your check-in is this event's reminder, so you only get one if you add the step.</p>` : ""}
       <div class="spacer"></div>
       <div class="actions">
         <button class="btn" data-a="done" data-v="${s.id}">Done</button>
@@ -490,7 +489,6 @@ const screens = {
   /* 8 · Plan */
   plan() {
     const g = goal(), t = TODAY();
-    const done = g.steps.filter((s) => s.status === "done").length;
     const firstOpen = todo()[0];
     const paused = S.goals.filter((x) => x.id !== g.id);
     const row = (s) => {
@@ -514,8 +512,6 @@ const screens = {
         <div class="mini" style="display:flex;gap:14px;margin:10px 0 16px"><button class="link small" data-a="savegoal">Save</button></div>`
         : `<h1>${esc(g.title)}</h1>`}
       <p class="sub">When you skip a day, the steps just move. Nothing gets marked late.</p>
-      <div class="bar" role="progressbar" aria-valuenow="${done}" aria-valuemax="${g.steps.length}"><b style="width:${g.steps.length ? (done / g.steps.length) * 100 : 0}%"></b></div>
-      <p class="note" style="margin:8px 0 16px">${done} of ${g.steps.length} steps done</p>
       ${g.steps.length ? `<div class="card plan">${g.steps.map(row).join("")}</div>` : ""}
       ${ui.adding ? `
         <div class="card" style="margin-top:12px"><textarea class="field" data-f="newstep" rows="2" placeholder="Your step" aria-label="New step"></textarea>
@@ -540,7 +536,7 @@ const screens = {
       <div class="label" id="ci-l2">Check-in</div>
       <div class="chips" role="group" aria-labelledby="ci-l2">${chip(c.mode === "daily", "mode", "daily", "Once a day")}${chip(c.mode === "open", "mode", "open", "Only when I open it")}</div>
       ${c.mode === "daily" ? `<input class="field" type="time" data-f="checkin" value="${c.time}" aria-label="Check-in time" style="margin-top:12px">
-        <p class="note">When you tap "Add to Google Calendar" on Today, the step goes on your calendar at this time. The event's reminder is your one check-in.</p>` : `<p class="note">No reminders. The app only shows up when you open it.</p>`}
+        <p class="note">When you tap "Add to Google Calendar" on Today, the step goes on your calendar at this time. The event's reminder is your one check-in. If you don't add the step, there's no check-in that day.</p>` : `<p class="note">No reminders. The app only shows up when you open it.</p>`}
 
       <div class="label">How this app works</div>
       <ul class="why">
@@ -580,6 +576,8 @@ function render(keepScroll) {
     `<button class="tab" data-a="go" data-v="${t}" ${tab === t ? 'aria-current="page"' : ""}>${I[t]}<span>${t[0].toUpperCase() + t.slice(1)}</span></button>`).join("");
   if (active) { const el = app.querySelector(`[data-f="${active}"]`); if (el) { el.focus(); if (el.setSelectionRange && el.type !== "time" && el.type !== "date") el.setSelectionRange(el.value.length, el.value.length); } }
   const auto = app.querySelector("[data-autofocus]"); auto?.focus();
+  // Whatever step Today lands on (after Done, Do it now, Try this instead, Start this), fit it to the time and energy picked.
+  if (ui.screen === "today" && ui.time && S.stoppedOn !== TODAY()) { const p = goal() && pick(); if (p && !ui.tuned[tuneKey(p.step)]) tune(); }
 }
 const go = (screen) => { ui.screen = screen; ui.err = ""; ui.editing = null; ui.adding = false; ui.editGoal = false; ui.confirmReset = false; render(); };
 const commit = () => { save(); render(true); };
@@ -621,9 +619,9 @@ async function smaller(again) {
   } catch { ui.err = AI_FAIL; }
   ui.busy = false; render(true);
 }
-function insertBefore(ref, step) {
-  const g = goal(); step.day = TODAY();
-  g.steps.splice(g.steps.indexOf(ref), 0, step);
+/* The easier version takes the old step's place, so the plan never has two of the same step. */
+function swapIn(old, step) {
+  Object.assign(old, { text: step.text, detail: step.detail, minutes: step.minutes, energy: step.energy, by: "ai", day: TODAY() });
 }
 
 /* ---------- events ---------- */
@@ -665,8 +663,8 @@ document.addEventListener("click", (e) => {
     case "stuck": { const s = byId(v); ui.stuck = { id: v, note: s.note || "", suggestion: null }; return go("stuck"); }
     case "smaller": return smaller(v === "again");
     case "trysmaller": {
-      snap(); const s = byId(ui.stuck.id); s.note = ui.stuck.note.trim(); insertBefore(s, ui.stuck.suggestion); ui.pin = ui.stuck.suggestion.id; save();
-      toast("Smaller step added. Your note is saved.", true); return go("today");
+      snap(); const s = byId(ui.stuck.id); s.note = ui.stuck.note.trim(); swapIn(s, ui.stuck.suggestion); ui.pin = s.id; save();
+      toast("Swapped in the smaller step. Your note is saved.", true); return go("today");
     }
     case "stopday": { snap(); byId(ui.stuck.id).note = ui.stuck.note.trim(); S.stoppedOn = t; save(); toast("Note saved. See you next time.", true); return go("today"); }
     case "unstop": S.stoppedOn = null; return commit();
@@ -685,7 +683,8 @@ document.addEventListener("click", (e) => {
     case "more": if (!g) return; ui.draft = null; return suggest(true);
     case "comeback": {
       const b = ui.back, cur = todo()[0];
-      if (b.step) { insertBefore(cur, b.step); ui.pin = b.step.id; } else ui.pin = cur.id;
+      if (b.step) swapIn(cur, b.step);
+      ui.pin = cur.id; cur.day = t;
       ui.back = null; save(); return go("today");
     }
     case "replan": { todo().forEach((s, i) => (s.day = addDays(t, i))); ui.back = null; save(); toast("Spread out from today, one step a day."); return go("plan"); }
