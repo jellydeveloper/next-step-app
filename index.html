@@ -220,7 +220,9 @@ function available() {
 function pick() {
   const list = available();
   const step = (ui.pin && list.find((s) => s.id === ui.pin)) || list[0];
-  return step ? { step } : null;
+  if (!step) return null;
+  /* After Welcome back, a short way-back-in step shows first; the real step comes back once it's done. */
+  return { step: step.warmup ? { ...step, ...step.warmup, then: step.text } : step };
 }
 /* Today's step, rewritten by the AI for the time and energy picked right now. Cached per combo. */
 const tuneKey = (s) => `${s.id}|${s.text}|${ui.time}|${ui.energy}`;
@@ -395,6 +397,7 @@ const screens = {
         <div class="step-title">${esc(shown.text)}</div>
         ${shown.detail ? `<p class="step-detail">${esc(shown.detail)}</p>` : ""}
         ${tn?.text ? `<p class="note">Planned step: ${esc(s.text)}</p>` : ""}
+        ${s.then ? `<p class="note">After this, you're back on: ${esc(s.then)}</p>` : ""}
         ${tn?.failed ? `<p class="note">Couldn't adjust it this time. Tap your time or energy again to retry.</p>` : ""}
         ${!ui.time ? `<p class="note">Pick your time and energy, and this step changes to fit.</p>` : ""}`;
     return `${head}${pickers}
@@ -620,8 +623,10 @@ async function smaller(again) {
   ui.busy = false; render(true);
 }
 /* The easier version takes the old step's place, so the plan never has two of the same step. */
+const fields = (s) => ({ text: s.text, detail: s.detail, minutes: s.minutes, energy: s.energy });
 function swapIn(old, step) {
-  Object.assign(old, { text: step.text, detail: step.detail, minutes: step.minutes, energy: step.energy, by: "ai", day: TODAY() });
+  if (old.warmup) return void (old.warmup = fields(step)); // stuck on the way-back-in step: swap that, keep the real step
+  Object.assign(old, fields(step), { by: "ai", day: TODAY() });
 }
 
 /* ---------- events ---------- */
@@ -657,7 +662,9 @@ document.addEventListener("click", (e) => {
     case "time": ui.time = Number(v); ui.energy ||= "okay"; return tune();
     case "energy": ui.energy = v; ui.time ||= [15, 30, 60].includes(g.daily) ? g.daily : 30; return tune();
     case "done": {
-      snap(); const s = byId(v); s.status = "done"; s.doneOn = t; s.note = ""; ui.pin = null; save();
+      snap(); const s = byId(v);
+      if (s.warmup) { s.warmup = null; ui.pin = s.id; save(); toast("Done. You're back in.", true); return render(true); }
+      s.status = "done"; s.doneOn = t; s.note = ""; ui.pin = null; save();
       toast("Done. That counts.", true); return render(true);
     }
     case "stuck": { const s = byId(v); ui.stuck = { id: v, note: s.note || "", suggestion: null }; return go("stuck"); }
@@ -683,7 +690,7 @@ document.addEventListener("click", (e) => {
     case "more": if (!g) return; ui.draft = null; return suggest(true);
     case "comeback": {
       const b = ui.back, cur = todo()[0];
-      if (b.step) swapIn(cur, b.step);
+      if (b.step) cur.warmup = fields(b.step);
       ui.pin = cur.id; cur.day = t;
       ui.back = null; save(); return go("today");
     }
