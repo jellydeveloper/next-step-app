@@ -13,6 +13,8 @@ You help them plan what to do next. You never do the work for them: don't solve 
 Rules for every step:
 - Only use details the person gave. Don't assume they have files, notes, colors, or materials they didn't mention.
 - Never turn the work into organizing, sorting, collecting, or prep. The step is always a piece of the real work.
+- Don't say "yesterday", "today", or "tomorrow" in a step. It could be done on any day.
+- The "Done when ..." has to match the size of the step. A 25-minute step can't be done after two minutes of work.
 - One piece of work per step. Don't chain several tasks ("sort, then wash, then fold").
 - "text" is the step itself, written as an instruction, at most 12 words.
 - "detail" starts with the first physical move (open the file, pick up the book) and ends with what counts as done ("Done when ...").
@@ -88,7 +90,7 @@ Right now they have ${mins === 60 ? "about 1 hour" : `about ${mins} minutes`}. T
 Rewrite today's step for right now. Stay on the same piece of work; don't pull in the next step of their plan.
 
 Energy changes how hard the work is. Time changes how much of it.
-If this kind of work can grow (more reps, more pages, more problems, a longer session), size it to use most of the ${mins} minutes. If it's a fixed task that's honestly done sooner (send one email, book one appointment), keep it at its real length and never pad it with filler.
+If this kind of work can grow (more reps, more pages, more problems, a longer session), size it to use most of the ${mins} minutes. Grow it with more of the real work (the next section, more problems, more of the pile, a longer practice), not by repeating one small thing over and over. Repeating is fine only when repetition is the practice itself, like reps or drilling a chord change, and then say how many rounds or minutes. If it's a fixed task that's honestly done sooner (send one email, book one appointment), keep it at its real length and never pad it with filler.
 Only if the work itself takes 25 minutes or more, split it into 2 or 3 short parts: write "detail" as one part per line, each starting with its minutes, like "15 min: read sections 1 and 2"${en === "low" ? ", and include one short break as its own line" : ""}, with "Done when ..." at the end of the last line. Otherwise keep "detail" to one or two sentences, ending with "Done when ...". Don't split a short task into pieces.
 Set "minutes" to the real total and "energy" to "${en}".`,
       };
