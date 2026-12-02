@@ -213,6 +213,10 @@ textarea.field{min-height:84px}
 .prow.is-next .node{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--tint-ink)}
 .timeline .ptext{display:grid;gap:2px}.ptext small{font-size:13px;color:var(--faint)}
 .timeline .prow.done .ptext small{text-decoration:none}
+.screen[data-screen="focus"] .btn:not(.ghost):not(.text){background:var(--tint-ink)}
+.screen[data-screen="focus"] .btn:not(.ghost):not(.text):hover{filter:brightness(.92)}
+.screen[data-screen="focus"] .btn.ghost{background:rgba(255,255,255,.7);color:var(--ink)}
+.screen[data-screen="focus"] .btn.text,.screen[data-screen="focus"] .back{color:var(--tint-ink)}
 </style>
 </head>
 <body>
@@ -362,13 +366,13 @@ const I = {
    Keyword guess only; order matters (first match wins). */
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const KINDS = [
-  ["write", /\b(write|draft|intro|essay|paper|sentence|bio|about me|cover letter|outline|thesis|jot|caption)/i, "#FBE4D5", "#9A4B1E", svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>')],
-  ["read", /\b(read|reread|review|skim|chapter|textbook|study|quiz|flashcard|lecture|notes)/i, "#E6E4F4", "#4E4893", svg('<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>')],
-  ["make", /\b(code|html|css|index|shader|server|git|deploy|bug|site|page|section|layout|figma|frame|style|design|build|folder|file)/i, "#DCE8F5", "#2E5B88", svg('<path d="M9 8l-4 4 4 4"/><path d="M15 8l4 4-4 4"/>')],
-  ["practice", /\b(guitar|chord|piano|song|practice|spanish|language|speak|say|out loud|pronounc|introduce)/i, "#F6DEE6", "#8E3558", svg('<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>')],
-  ["move", /\b(workout|exercise|run|walk|stretch|yoga|gym|bodyweight|bike|swim)/i, "#DDEED8", "#3A6A2D", svg('<path d="M3 12h4l3-7 4 14 3-7h4"/>')],
-  ["home", /\b(clean|closet|clothes|laundry|tidy|dishes|room|fold|hang|chair)/i, "#D8EDEA", "#2C6961", svg('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>')],
-  ["reach", /\b(email|call|message|text|apply|application|ask|send|submit|resume|internship|advisor)/i, "#F7EACB", "#7A5A12", svg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>')],
+  ["write", /\b(write|draft|intro|essay|paper|sentence|bio|about me|cover letter|outline|thesis|jot|caption)/i, "#F3EDDC", "#6B5822", svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>')],
+  ["read", /\b(read|reread|review|skim|chapter|textbook|study|quiz|flashcard|lecture|notes)/i, "#E9E7F5", "#4C4787", svg('<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>')],
+  ["make", /\b(code|html|css|index|shader|server|git|deploy|bug|site|page|section|layout|figma|frame|style|design|build|folder|file)/i, "#E1EBF6", "#2F5A86", svg('<path d="M9 8l-4 4 4 4"/><path d="M15 8l4 4-4 4"/>')],
+  ["practice", /\b(guitar|chord|piano|song|practice|spanish|language|speak|say|out loud|pronounc|introduce)/i, "#EEE6EE", "#6B4565", svg('<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>')],
+  ["move", /\b(workout|exercise|run|walk|stretch|yoga|gym|bodyweight|bike|swim)/i, "#DFEFE7", "#2E6A52", svg('<path d="M3 12h4l3-7 4 14 3-7h4"/>')],
+  ["home", /\b(clean|closet|clothes|laundry|tidy|dishes|room|fold|hang|chair)/i, "#DDECEE", "#2D6470", svg('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>')],
+  ["reach", /\b(email|call|message|text|apply|application|ask|send|submit|resume|internship|advisor)/i, "#E6EAF0", "#45526A", svg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>')],
 ];
 const kindOf = (text) => {
   const k = KINDS.find(([, re]) => re.test(text || ""));
@@ -750,7 +754,9 @@ function render(keepScroll) {
   app.innerHTML = screens[ui.screen]();
   if (keepScroll) { app.scrollTop = y; app.style.animation = "none"; } else { app.style.animation = ""; void app.offsetWidth; app.scrollTop = 0; }
   // Focus fills the whole screen with the step's color.
-  if (ui.screen === "focus") $("#device").style.setProperty("--bg", kindOf(ui.focus.step.text).bg); else $("#device").style.removeProperty("--bg");
+  const dev = $("#device").style;
+  if (ui.screen === "focus") { const fk = kindOf(ui.focus.step.text); dev.setProperty("--bg", fk.bg); dev.setProperty("--tint-ink", fk.ink); }
+  else { dev.removeProperty("--bg"); dev.removeProperty("--tint-ink"); }
   const tab = ui.screen === "welcome" ? "today" : ui.screen;
   $("#tabs").hidden = !TABBED.includes(ui.screen);
   $("#tabs").innerHTML = ["today", "plan", "settings"].map((t) =>
