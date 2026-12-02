@@ -62,7 +62,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 @keyframes fade{from{opacity:0}}
 .card.focus .step-title,.card.focus .step-detail{animation:fade .25s var(--ease)}
 /* The bottom buttons stay in reach on long screens (not on Plan and Settings, which scroll as lists). */
-.screen:not([data-screen="plan"]):not([data-screen="settings"]) > .actions{position:sticky;bottom:-24px;margin-bottom:-24px;padding:12px 0 24px;background:var(--bg);z-index:2}
+.screen:not([data-screen="plan"]):not([data-screen="settings"]) > .actions{position:sticky;bottom:-24px;margin-bottom:-24px;padding:12px 0 24px;background:var(--bg);box-shadow:0 -16px 16px -4px var(--bg);z-index:2}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 h1{font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.02em;margin:0 0 8px}
